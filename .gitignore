@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+
+# IDE
+.vs/
+.idea/
+*.DotSettings.user
+
+# Secrets / env
+.env
+db/.env
+
+# DB dumps
+db/backups/*
+!db/backups/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
