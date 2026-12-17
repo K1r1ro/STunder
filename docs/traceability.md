@@ -108,7 +108,7 @@
 |-----------|--------------|
 | ER-диаграмма БД | [`AR`](https://github.com/K1r1ro/STunder/blob/main/uml/VRDiagram.drawio.png) |
 | Диаграмма вариантов использования (UML) | [`Use-Case`](https://github.com/K1r1ro/STunder/blob/main/uml/Use-case.png) |
-| Диаграмма активностей (UML) | [`Activity`]((https://github.com/K1r1ro/STunder/blob/main/uml/Activity.png)) |
+| Диаграмма активностей (UML) | [`Activity`](https://github.com/K1r1ro/STunder/blob/main/uml/Activity.png) |
 | Диаграмма классов (UML) | [`Class_Client`](https://github.com/K1r1ro/STunder/blob/main/uml/ClassDiagramClient.drawio.png) [`Class_Server`](https://github.com/K1r1ro/STunder/blob/main/uml/ClassDiagramServer.drawio.png) |
 | Диаграмма последовательности (UML) | [`Sequence`](https://github.com/K1r1ro/STunder/blob/main/uml/Sequence.png) |
 
