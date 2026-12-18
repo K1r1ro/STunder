@@ -111,4 +111,49 @@ public sealed class JournalClient
         var info = await response.Content.ReadFromJsonAsync<JournalUserInfo>(ct); // тело ответа
         return info ?? throw new InvalidOperationException("Журнал вернул пустой профиль");
     }
+
+
+
+
+    public sealed class JwtIssuer
+{
+    private readonly JwtOptions _options;
+
+    public JwtIssuer(JwtOptions options) => _options = options;
+
+    public string Issue(UserProfileDto user, DateTime nowUtc)
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.Key));
+
+        var fullName = string.Join(' ', new[] { user.LastName, user.FirstName, user.MiddleName }  /// Собираем обратно «Фамилия Имя Отчество»
+            .Where(part => !string.IsNullOrWhiteSpace(part)));
+
+        var descriptor = new SecurityTokenDescriptor ///  содержимое токена
+        {
+            Issuer = _options.Issuer, // кто выдал: "STunder"
+            Audience = _options.Audience, // для кого: "STunder.Client"
+            IssuedAt = nowUtc,  // когда выпущен
+            NotBefore = nowUtc,   // с какого момента действует
+            Expires = nowUtc.AddHours(_options.LifetimeHours), // до когда (6 часов)
+            Claims = new Dictionary<string, object> //   claims 
+            {
+                ["sub"] = user.JournalId.ToString(),
+                ["name"] = fullName,
+                ["last_name"] = user.LastName,
+                ["first_name"] = user.FirstName,
+                ["middle_name"] = user.MiddleName ?? "",
+                ["group"] = user.Group ?? "",
+                ["cohort"] = user.Cohort ?? "",
+                ["branch"] = user.Branch ?? "",
+                ["avatar"] = user.AvatarUrl ?? "",
+                ["birth_date"] = user.BirthDate?.ToString("yyyy-MM-dd") ?? "",
+                ["age"] = user.Age?.ToString() ?? "",
+                ["gender"] = user.Gender?.ToString() ?? ""
+            },
+            SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256)
+        };
+
+        return new JsonWebTokenHandler().CreateToken(descriptor);
+    }
+}
 }
