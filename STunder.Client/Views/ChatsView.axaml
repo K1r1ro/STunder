@@ -1,0 +1,5 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="STunder.Client.Views.ChatsView">
+    <TextBlock Text="Чаты" HorizontalAlignment="Center" VerticalAlignment="Center" />
+</UserControl>
