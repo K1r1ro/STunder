@@ -1,4 +1,19 @@
 namespace STunder.Shared;
 
 // Черновой контракт входа. Уточняется при реализации авторизации.
-public sealed record LoginRequest(string Login, string Password);
+public sealed record LoginRequest(string Login, string Password); //то, что клиент присылает: логин и пароль журнала
+
+public sealed record UserProfileDto(
+    long JournalId,
+    string LastName,
+    string FirstName,
+    string? MiddleName,
+    int? Gender,
+    int? Age,
+    DateOnly? BirthDate,
+    string? Group,
+    string? Cohort,
+    string? Branch,    //  city_data.prefix из журнала, в БД — branch
+    string? AvatarUrl); //  photo из журнала, в БД — avatar_url
+
+public sealed record LoginResponse(string AccessToken, UserProfileDto User); //то, что сервер возвращает
