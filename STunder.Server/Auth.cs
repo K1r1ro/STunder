@@ -13,8 +13,9 @@ public sealed class JournalOptions
 {
     public string BaseUrl { get; set; } = "";
     public string ApplicationKey { get; set; } = "";
-    public string Origin { get; set; } = "https://journal.top-academy.ru"; 
+    public string Origin { get; set; } = "https://journal.top-academy.ru";
 }
+
 public sealed class JwtOptions
 {
     public string Key { get; set; } = "";
@@ -27,10 +28,6 @@ public sealed class JournalCredentialsException : Exception
 {
     public JournalCredentialsException() : base("Неверный логин или пароль журнала") { }
 }
-
-
-
-
 
 public sealed record JournalCity(
     [property: JsonPropertyName("prefix")] string? Prefix,
@@ -67,12 +64,10 @@ public static class PersonName
     }
 }
 
-
-
 public sealed class JournalClient
 {
-    private readonly HttpClient _http; /// объект, которым программа делает HTTP-запросы.
-    private readonly JournalOptions _options; ///  настройки из appsettings.json (адрес журнала, его ключ, Origin).
+    private readonly HttpClient _http;        // объект, которым программа делает HTTP-запросы
+    private readonly JournalOptions _options; // настройки из appsettings.json
 
     public JournalClient(HttpClient http, JournalOptions options)
     {
@@ -80,7 +75,7 @@ public sealed class JournalClient
         _options = options;
     }
 
-    public async Task<JournalLogin> LoginAsync(string login, string password, CancellationToken ct = default) // Вход в Журнал
+    public async Task<JournalLogin> LoginAsync(string login, string password, CancellationToken ct = default) // вход в журнал
     {
         var payload = new
         {
@@ -91,19 +86,19 @@ public sealed class JournalClient
 
         using var response = await _http.PostAsJsonAsync("auth/login", payload, ct);
 
-        if (response.StatusCode == HttpStatusCode.BadRequest || (int)response.StatusCode == 422) /// проверка на неверный логин пароль
+        if (response.StatusCode == HttpStatusCode.BadRequest || (int)response.StatusCode == 422) // неверный логин или пароль
             throw new JournalCredentialsException();
 
         response.EnsureSuccessStatusCode();
 
-        var result = await response.Content.ReadFromJsonAsync<JournalLogin>(ct);  // Читаем тело ответа в JournalLogin
+        var result = await response.Content.ReadFromJsonAsync<JournalLogin>(ct); // читаем тело ответа
         return result ?? throw new InvalidOperationException("Журнал вернул пустой ответ на вход");
     }
 
     public async Task<JournalUserInfo> GetUserInfoAsync(string journalToken, CancellationToken ct = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "settings/user-info");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", journalToken); // токен 
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", journalToken); // токен журнала
 
         using var response = await _http.SendAsync(request, ct); // отправка
         response.EnsureSuccessStatusCode();
@@ -111,11 +106,9 @@ public sealed class JournalClient
         var info = await response.Content.ReadFromJsonAsync<JournalUserInfo>(ct); // тело ответа
         return info ?? throw new InvalidOperationException("Журнал вернул пустой профиль");
     }
+}
 
-
-
-
-    public sealed class JwtIssuer
+public sealed class JwtIssuer
 {
     private readonly JwtOptions _options;
 
@@ -125,17 +118,17 @@ public sealed class JournalClient
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.Key));
 
-        var fullName = string.Join(' ', new[] { user.LastName, user.FirstName, user.MiddleName }  /// Собираем обратно «Фамилия Имя Отчество»
+        var fullName = string.Join(' ', new[] { user.LastName, user.FirstName, user.MiddleName } // «Фамилия Имя Отчество»
             .Where(part => !string.IsNullOrWhiteSpace(part)));
 
-        var descriptor = new SecurityTokenDescriptor ///  содержимое токена
+        var descriptor = new SecurityTokenDescriptor // содержимое токена
         {
-            Issuer = _options.Issuer, // кто выдал: "STunder"
-            Audience = _options.Audience, // для кого: "STunder.Client"
-            IssuedAt = nowUtc,  // когда выпущен
-            NotBefore = nowUtc,   // с какого момента действует
+            Issuer = _options.Issuer,                          // кто выдал: "STunder"
+            Audience = _options.Audience,                      // для кого: "STunder.Client"
+            IssuedAt = nowUtc,                                 // когда выпущен
+            NotBefore = nowUtc,                                // с какого момента действует
             Expires = nowUtc.AddHours(_options.LifetimeHours), // до когда (6 часов)
-            Claims = new Dictionary<string, object> //   claims 
+            Claims = new Dictionary<string, object>            // данные пользователя
             {
                 ["sub"] = user.JournalId.ToString(),
                 ["name"] = fullName,
@@ -155,5 +148,4 @@ public sealed class JournalClient
 
         return new JsonWebTokenHandler().CreateToken(descriptor);
     }
-}
 }
