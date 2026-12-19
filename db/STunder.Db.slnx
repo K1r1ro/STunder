@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/STunder.Data/STunder.Data.csproj" />
+  </Folder>
+</Solution>
