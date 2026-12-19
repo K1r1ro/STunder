@@ -1,5 +1,164 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="STunder.Client.Views.LoginView">
-    <TextBlock Text="Вход" HorizontalAlignment="Center" VerticalAlignment="Center" />
+             xmlns:vm="using:STunder.Client.ViewModels"
+             x:Class="STunder.Client.Views.LoginView"
+             x:DataType="vm:LoginViewModel">
+
+    <!-- Общий градиентный фон на всё окно -->
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#1F0B38" Offset="0" />
+                <GradientStop Color="#150A25" Offset="0.55" />
+                <GradientStop Color="#07030D" Offset="1" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <!-- Логотип слева сверху -->
+        <StackPanel Orientation="Horizontal" Spacing="12"
+                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Margin="72,56,0,0">
+            <Ellipse Width="28" Height="28" Fill="#E5E7EB" VerticalAlignment="Center" />
+            <TextBlock Text="STunder"
+                       FontSize="20" FontWeight="Bold"
+                       Foreground="White" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Слоган слева -->
+        <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="72,120,0,0" Width="440" Spacing="0">
+            <TextBlock Text="Найди свою"
+                       FontSize="44" FontWeight="Bold"
+                       Foreground="White"
+                       TextWrapping="Wrap" />
+            <TextBlock Text="команду"
+                       FontSize="44" FontWeight="Bold"
+                       TextWrapping="Wrap">
+                <TextBlock.Foreground>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#A79BFF" Offset="0" />
+                        <GradientStop Color="#8574FF" Offset="0.6" />
+                        <GradientStop Color="#6D5DF6" Offset="1" />
+                    </LinearGradientBrush>
+                </TextBlock.Foreground>
+            </TextBlock>
+
+            <TextBlock Text="STunder помогает студентам объединяться в команды для проектов, хакатонов и дипломных работ."
+                       FontSize="14" LineHeight="18"
+                       Foreground="#A8A3B8"
+                       TextWrapping="Wrap"
+                       MaxWidth="430"
+                       HorizontalAlignment="Left"
+                       Margin="0,18,0,0" />
+        </StackPanel>
+
+        <!-- Карточка входа справа -->
+        <Border HorizontalAlignment="Right" VerticalAlignment="Center"
+                Width="360" Margin="0,0,80,0"
+                Background="#F01A1428"
+                BorderBrush="#33FFFFFF" BorderThickness="1"
+                CornerRadius="20"
+                Padding="28,26,28,24"
+                BoxShadow="0 24 60 0 #66000000">
+            <StackPanel Spacing="12">
+
+                <TextBlock Text="Вход в аккаунт"
+                           FontSize="20" FontWeight="SemiBold"
+                           Foreground="White" />
+                <TextBlock Text="Введите логин и пароль от своего Journal"
+                           FontSize="12"
+                           Foreground="#A8A3B8"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,6" />
+
+                <!-- Логин -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Логин" FontSize="12" Foreground="#C9C3DA" />
+                    <TextBox Classes="auth"
+                             PlaceholderForeground="#42FFFFFF"
+                             Text="{Binding Login}"
+                             PlaceholderText="Логин"
+                             IsEnabled="{Binding !IsBusy}">
+                        <TextBox.InnerLeftContent>
+                            <Path Width="16" Height="16" Stretch="Uniform"
+                                  Fill="#8B85A1" Margin="12,0,0,0"
+                                  Data="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z" />
+                        </TextBox.InnerLeftContent>
+                    </TextBox>
+                </StackPanel>
+
+                <!-- Пароль -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Пароль" FontSize="12" Foreground="#C9C3DA" />
+                    <TextBox Classes="auth"
+                             PlaceholderForeground="#42FFFFFF"
+                             Text="{Binding Password}"
+                             PasswordChar="&#x2022;"
+                             RevealPassword="{Binding ShowPassword}"
+                             PlaceholderText="••••••••"
+                             IsEnabled="{Binding !IsBusy}">
+                        <TextBox.InnerLeftContent>
+                            <Path Width="16" Height="16" Stretch="Uniform"
+                                  Fill="#8B85A1" Margin="12,0,0,0"
+                                  Data="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z" />
+                        </TextBox.InnerLeftContent>
+                        <TextBox.InnerRightContent>
+                            <Button Classes="icon"
+                                    Command="{Binding TogglePasswordCommand}"
+                                    Margin="0,0,4,0">
+                                <Path Width="16" Height="16" Stretch="Uniform"
+                                      Fill="#8B85A1"
+                                      Data="M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-2a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
+                            </Button>
+                        </TextBox.InnerRightContent>
+                    </TextBox>
+                </StackPanel>
+
+                <CheckBox Content="Запомнить меня"
+                          IsChecked="{Binding RememberMe}"
+                          IsEnabled="{Binding !IsBusy}"
+                          Foreground="#C9C3DA" />
+
+                <!-- Ошибка -->
+                <Border IsVisible="{Binding HasError}"
+                        Background="#3B1515"
+                        CornerRadius="10"
+                        Padding="12,8">
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               Foreground="#F87171"
+                               FontSize="12"
+                               TextWrapping="Wrap" />
+                </Border>
+
+                <!-- Кнопка -->
+                <Button Classes="primary"
+                        IsDefault="True"
+                        Height="46"
+                        Padding="0"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        Command="{Binding LoginCommand}">
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="Войти"
+                                VerticalAlignment="Center" />
+                        <Path Width="16" Height="16"
+                            Stretch="Uniform"
+                            Stroke="White"
+                            StrokeThickness="2"
+                            StrokeLineCap="Round"
+                            StrokeJoin="Round"
+                            VerticalAlignment="Center"
+                            Data="M4 12h15M13 6l6 6-6 6" />
+                    </StackPanel>
+                </Button>
+
+                <ProgressBar IsIndeterminate="True"
+                             IsVisible="{Binding IsBusy}"
+                             Height="3" />
+            </StackPanel>
+        </Border>
+    </Grid>
 </UserControl>
