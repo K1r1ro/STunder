@@ -13,8 +13,9 @@ public sealed class JournalOptions
 {
     public string BaseUrl { get; set; } = "";
     public string ApplicationKey { get; set; } = "";
-    public string Origin { get; set; } = "https://journal.top-academy.ru"; 
+    public string Origin { get; set; } = "https://journal.top-academy.ru";
 }
+
 public sealed class JwtOptions
 {
     public string Key { get; set; } = "";
@@ -60,5 +61,91 @@ public static class PersonName
             2 => (parts[0], parts[1], null),
             _ => (parts[0], parts[1], string.Join(' ', parts.Skip(2)))
         };
+    }
+}
+
+public sealed class JournalClient
+{
+    private readonly HttpClient _http;        // объект, которым программа делает HTTP-запросы
+    private readonly JournalOptions _options; // настройки из appsettings.json
+
+    public JournalClient(HttpClient http, JournalOptions options)
+    {
+        _http = http;
+        _options = options;
+    }
+
+    public async Task<JournalLogin> LoginAsync(string login, string password, CancellationToken ct = default) // вход в журнал
+    {
+        var payload = new
+        {
+            application_key = _options.ApplicationKey,
+            username = login,
+            password
+        };
+
+        using var response = await _http.PostAsJsonAsync("auth/login", payload, ct);
+
+        if (response.StatusCode == HttpStatusCode.BadRequest || (int)response.StatusCode == 422) // неверный логин или пароль
+            throw new JournalCredentialsException();
+
+        response.EnsureSuccessStatusCode();
+
+        var result = await response.Content.ReadFromJsonAsync<JournalLogin>(ct); // читаем тело ответа
+        return result ?? throw new InvalidOperationException("Журнал вернул пустой ответ на вход");
+    }
+
+    public async Task<JournalUserInfo> GetUserInfoAsync(string journalToken, CancellationToken ct = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "settings/user-info");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", journalToken); // токен журнала
+
+        using var response = await _http.SendAsync(request, ct); // отправка
+        response.EnsureSuccessStatusCode();
+
+        var info = await response.Content.ReadFromJsonAsync<JournalUserInfo>(ct); // тело ответа
+        return info ?? throw new InvalidOperationException("Журнал вернул пустой профиль");
+    }
+}
+
+public sealed class JwtIssuer
+{
+    private readonly JwtOptions _options;
+
+    public JwtIssuer(JwtOptions options) => _options = options;
+
+    public string Issue(UserProfileDto user, DateTime nowUtc)
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.Key));
+
+        var fullName = string.Join(' ', new[] { user.LastName, user.FirstName, user.MiddleName } // «Фамилия Имя Отчество»
+            .Where(part => !string.IsNullOrWhiteSpace(part)));
+
+        var descriptor = new SecurityTokenDescriptor // содержимое токена
+        {
+            Issuer = _options.Issuer,                          // кто выдал: "STunder"
+            Audience = _options.Audience,                      // для кого: "STunder.Client"
+            IssuedAt = nowUtc,                                 // когда выпущен
+            NotBefore = nowUtc,                                // с какого момента действует
+            Expires = nowUtc.AddHours(_options.LifetimeHours), // до когда (6 часов)
+            Claims = new Dictionary<string, object>            // данные пользователя
+            {
+                ["sub"] = user.JournalId.ToString(),
+                ["name"] = fullName,
+                ["last_name"] = user.LastName,
+                ["first_name"] = user.FirstName,
+                ["middle_name"] = user.MiddleName ?? "",
+                ["group"] = user.Group ?? "",
+                ["cohort"] = user.Cohort ?? "",
+                ["branch"] = user.Branch ?? "",
+                ["avatar"] = user.AvatarUrl ?? "",
+                ["birth_date"] = user.BirthDate?.ToString("yyyy-MM-dd") ?? "",
+                ["age"] = user.Age?.ToString() ?? "",
+                ["gender"] = user.Gender?.ToString() ?? ""
+            },
+            SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256)
+        };
+
+        return new JsonWebTokenHandler().CreateToken(descriptor);
     }
 }
