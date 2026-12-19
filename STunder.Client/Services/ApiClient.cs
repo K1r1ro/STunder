@@ -45,7 +45,7 @@ public partial class ApiClient
 
         if (response.StatusCode == HttpStatusCode.Unauthorized) // 401 Неверный логин или пароль журнала
         {
-            throw new InvalidCredentialsException("Неверный логин или пароль журнала");
+            throw new InvalidCredentialsException("Неверный логин или пароль");
         }
 
         if (!response.IsSuccessStatusCode) 
