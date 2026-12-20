@@ -25,6 +25,7 @@ public partial class ShellViewModel : ObservableObject
         Tokens = tokens;
         User = user;
         SelectedTab = ShellTab.Feed;
+        CurrentPage = _feed;
     }
 
     public ApiClient Api { get; }
