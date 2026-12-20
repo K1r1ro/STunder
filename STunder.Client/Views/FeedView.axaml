@@ -1,5 +1,235 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="STunder.Client.Views.FeedView">
-    <TextBlock Text="Анкеты" HorizontalAlignment="Center" VerticalAlignment="Center" />
+             xmlns:vm="using:STunder.Client.ViewModels"
+             x:Class="STunder.Client.Views.FeedView"
+             x:DataType="vm:FeedViewModel">
+
+    <UserControl.Styles>
+        <!-- Зоны скипа/отклика -->
+        <Style Selector="Border.zone">
+            <Setter Property="Opacity" Value="0.55" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.zone:pointerover">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <!-- Карточка: наклон и вылет -->
+        <Style Selector="Border#Card">
+            <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform"
+                                                   Duration="0:0:0.18" Easing="CubicEaseOut" />
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.18" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border#Card.tilt-left">
+            <Setter Property="RenderTransform" Value="rotate(-7deg) translate(-32px, 0px)" />
+        </Style>
+        <Style Selector="Border#Card.tilt-right">
+            <Setter Property="RenderTransform" Value="rotate(7deg) translate(32px, 0px)" />
+        </Style>
+
+        <Style Selector="Button.back">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="Button.back:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- ClipToBounds — чтобы улетающая карточка не вылезала за пределы страницы -->
+    <Grid ClipToBounds="True">
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                <GradientStop Color="#3A0B16" Offset="0" />
+                <GradientStop Color="#1B0C2C" Offset="0.28" />
+                <GradientStop Color="#150A25" Offset="0.5" />
+                <GradientStop Color="#1B0C2C" Offset="0.72" />
+                <GradientStop Color="#0B3A1E" Offset="1" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <!-- Левая зона: Скип -->
+        <Border x:Name="LeftZone" Classes="zone"
+                HorizontalAlignment="Left" Width="200"
+                IsVisible="{Binding HasCard}"
+                Cursor="Hand"
+                PointerEntered="OnLeftEnter"
+                PointerExited="OnLeftExit"
+                PointerPressed="OnLeftPressed">
+            <Border.Background>
+                <RadialGradientBrush Center="0%,50%" GradientOrigin="0%,50%"
+                                    RadiusX="100%" RadiusY="75%">
+                    <GradientStop Color="#CCA32035" Offset="0" />
+                    <GradientStop Color="#EBA32035" Offset="0.12" />
+                    <GradientStop Color="#C7A32035" Offset="0.25" />
+                    <GradientStop Color="#94A32035" Offset="0.4" />
+                    <GradientStop Color="#61A32035" Offset="0.55" />
+                    <GradientStop Color="#33A32035" Offset="0.7" />
+                    <GradientStop Color="#17A32035" Offset="0.82" />
+                    <GradientStop Color="#08A32035" Offset="0.92" />
+                    <GradientStop Color="#00A32035" Offset="1" />
+                </RadialGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Правая зона: Откликнуться -->
+        <Border x:Name="RightZone" Classes="zone"
+                HorizontalAlignment="Right" Width="200"
+                IsVisible="{Binding HasCard}"
+                Cursor="Hand"
+                PointerEntered="OnRightEnter"
+                PointerExited="OnRightExit"
+                PointerPressed="OnRightPressed">
+            <Border.Background>
+                <RadialGradientBrush Center="100%,50%" GradientOrigin="100%,50%"
+                                    RadiusX="100%" RadiusY="75%">
+                    <GradientStop Color="#CC1F8A4C" Offset="0" />
+                    <GradientStop Color="#EB1F8A4C" Offset="0.12" />
+                    <GradientStop Color="#C71F8A4C" Offset="0.25" />
+                    <GradientStop Color="#941F8A4C" Offset="0.4" />
+                    <GradientStop Color="#611F8A4C" Offset="0.55" />
+                    <GradientStop Color="#331F8A4C" Offset="0.7" />
+                    <GradientStop Color="#171F8A4C" Offset="0.82" />
+                    <GradientStop Color="#081F8A4C" Offset="0.92" />
+                    <GradientStop Color="#001F8A4C" Offset="1" />
+                </RadialGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Карточка + «Вернуться назад» -->
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Spacing="22" IsVisible="{Binding HasCard}">
+
+            <Border x:Name="Card" Width="380"
+                    Background="#14101F"
+                    BorderBrush="#2A2238" BorderThickness="1"
+                    CornerRadius="16" Padding="14"
+                    BoxShadow="0 20 50 0 #55000000">
+                <StackPanel Spacing="10">
+
+                    <!-- Автор -->
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <Ellipse Grid.Column="0" Width="34" Height="34" Fill="#E5E7EB" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                            <TextBlock Text="{Binding AuthorName}"
+                                       FontSize="14" FontWeight="SemiBold"
+                                       Foreground="#F3F4F6" />
+                            <TextBlock Text="{Binding AuthorGroup}"
+                                       FontSize="11"
+                                       Foreground="#9A93AD" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Описание -->
+                    <Border Background="#0E0B16"
+                            BorderBrush="#2A2238" BorderThickness="1"
+                            CornerRadius="12" Padding="14"
+                            MinHeight="230">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{Binding Title}"
+                                       FontSize="16" FontWeight="SemiBold"
+                                       Foreground="#F3F4F6" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Description}"
+                                       FontSize="12" LineHeight="18"
+                                       Foreground="#B7B0C8" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Ищем -->
+                    <TextBlock Text="Ищем" FontSize="11" Foreground="#9A93AD" />
+                    <ItemsControl ItemsSource="{Binding Tags}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FeedTag">
+                                <Border Background="#1E1630"
+                                        BorderBrush="#7C5CFF" BorderThickness="1"
+                                        CornerRadius="6" Padding="8,4"
+                                        Margin="0,0,6,4">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <Path Width="10" Height="10" Stretch="Uniform"
+                                              Stroke="#A78BFA" StrokeThickness="1.8"
+                                              StrokeLineCap="Round" StrokeJoin="Round"
+                                              VerticalAlignment="Center"
+                                              Data="M2 6l3 3 5-6" />
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontSize="11"
+                                                   Foreground="#E5E7EB"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Разделитель -->
+                    <Border Height="1" Background="#2A2238" Margin="0,2" />
+
+                    <!-- Метаданные -->
+                    <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Path Width="12" Height="12" Stretch="Uniform"
+                                  Stroke="#8B85A1" StrokeThickness="1.6"
+                                  VerticalAlignment="Center"
+                                  Data="M3 5h14v14H3zM3 9h14M7 3v3M13 3v3" />
+                            <TextBlock Text="{Binding DeadlineLine}"
+                                       FontSize="11" Foreground="#9A93AD" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Path Width="12" Height="12" Stretch="Uniform"
+                                  Stroke="#8B85A1" StrokeThickness="1.6"
+                                  StrokeJoin="Round"
+                                  VerticalAlignment="Center"
+                                  Data="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.4l6-.8z" />
+                            <TextBlock Text="{Binding EventLine}"
+                                       FontSize="11" Foreground="#9A93AD" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Вернуться назад -->
+            <Button Classes="back" HorizontalAlignment="Center"
+                    Command="{Binding BackCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Width="8" Height="12" Stretch="Uniform"
+                          Stroke="#8B85A1" StrokeThickness="1.8"
+                          StrokeLineCap="Round" StrokeJoin="Round"
+                          VerticalAlignment="Center"
+                          Data="M9 3L4 8l5 5" />
+                    <TextBlock Text="Вернуться назад" FontSize="12"
+                               Foreground="#8B85A1" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+        <!-- Пустое состояние -->
+        <StackPanel IsVisible="{Binding IsEmpty}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Spacing="10">
+            <TextBlock Text="Анкеты закончились"
+                       FontSize="20" FontWeight="SemiBold"
+                       Foreground="#F3F4F6" HorizontalAlignment="Center" />
+            <TextBlock Text="Возвращайся позже — новые анкеты появятся здесь"
+                       FontSize="13" Foreground="#9A93AD" HorizontalAlignment="Center" />
+            <Button Classes="back" HorizontalAlignment="Center"
+                    Command="{Binding BackCommand}"
+                    Content="Вернуться назад"
+                    Foreground="#8B85A1" />
+        </StackPanel>
+    </Grid>
 </UserControl>
