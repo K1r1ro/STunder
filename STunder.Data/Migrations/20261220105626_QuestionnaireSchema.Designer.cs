@@ -2,6 +2,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using STunder.Data.Data;
 
@@ -10,51 +11,16 @@ using STunder.Data.Data;
 namespace STunder.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    partial class AppDbContextModelSnapshot : ModelSnapshot
+    [Migration("20261220105626_QuestionnaireSchema")]
+    partial class QuestionnaireSchema
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
                 .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
-
-            modelBuilder.Entity("STunder.Data.Models.Chat", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("id");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime(6)")
-                        .HasColumnName("created_date");
-
-                    b.Property<int>("GroupId")
-                        .HasColumnType("int")
-                        .HasColumnName("group_id");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("tinyint(1)")
-                        .HasColumnName("is_deleted");
-
-                    b.Property<int?>("LastMessageId")
-                        .HasColumnType("int")
-                        .HasColumnName("last_message_id");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("varchar(80)")
-                        .HasColumnName("title");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("GroupId")
-                        .IsUnique();
-
-                    b.ToTable("Chats", (string)null);
-                });
 
             modelBuilder.Entity("STunder.Data.Models.Group", b =>
                 {
@@ -62,6 +28,10 @@ namespace STunder.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("tinyint(1)")
@@ -75,21 +45,31 @@ namespace STunder.Data.Migrations
                         .HasColumnType("tinyint(1)")
                         .HasColumnName("is_online");
 
-                    b.Property<bool>("IsPersonal")
-                        .HasColumnType("tinyint(1)")
-                        .HasColumnName("is_personal");
-
-                    b.Property<int?>("MessageId")
+                    b.Property<int?>("LastMessageId")
                         .HasColumnType("int")
-                        .HasColumnName("message_id");
+                        .HasColumnName("last_message_id");
 
-                    b.Property<int>("ProjectId")
+                    b.Property<int>("QuestionnaireId")
                         .HasColumnType("int")
-                        .HasColumnName("project_id");
+                        .HasColumnName("questionnaire_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("type");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProjectId");
+                    b.HasIndex("QuestionnaireId");
+
+                    b.HasIndex("QuestionnaireId", "Type");
 
                     b.ToTable("Groups", (string)null);
                 });
@@ -130,9 +110,9 @@ namespace STunder.Data.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
-                    b.Property<int>("ChatId")
+                    b.Property<int>("GroupId")
                         .HasColumnType("int")
-                        .HasColumnName("chat_id");
+                        .HasColumnName("group_id");
 
                     b.Property<int>("SenderId")
                         .HasColumnType("int")
@@ -149,7 +129,7 @@ namespace STunder.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ChatId");
+                    b.HasIndex("GroupId");
 
                     b.HasIndex("SenderId");
 
@@ -185,36 +165,43 @@ namespace STunder.Data.Migrations
                     b.ToTable("Notifications", (string)null);
                 });
 
-            modelBuilder.Entity("STunder.Data.Models.Project", b =>
+            modelBuilder.Entity("STunder.Data.Models.Questionnaire", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasColumnName("id");
 
-                    b.Property<string>("Code")
-                        .HasMaxLength(32)
-                        .HasColumnType("varchar(32)")
-                        .HasColumnName("code");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
 
-                    b.Property<DateTime>("Deadline")
+                    b.Property<DateTime?>("Deadline")
                         .HasColumnType("date")
                         .HasColumnName("deadline");
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasMaxLength(2000)
                         .HasColumnType("varchar(2000)")
                         .HasColumnName("description");
 
-                    b.Property<string>("Event")
-                        .HasMaxLength(200)
-                        .HasColumnType("varchar(200)")
-                        .HasColumnName("event");
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("int")
+                        .HasColumnName("owner_id");
 
-                    b.Property<string>("ImageUrl")
-                        .HasColumnType("longtext")
-                        .HasColumnName("image_url");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("TeamFilled")
+                        .HasColumnType("int")
+                        .HasColumnName("team_filled");
+
+                    b.Property<int>("TeamNeeded")
+                        .HasColumnType("int")
+                        .HasColumnName("team_needed");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -222,32 +209,74 @@ namespace STunder.Data.Migrations
                         .HasColumnType("varchar(80)")
                         .HasColumnName("title");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int")
-                        .HasColumnName("user_id");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("OwnerId");
 
-                    b.ToTable("Projects", (string)null);
+                    b.ToTable("Questionnaires", (string)null);
                 });
 
-            modelBuilder.Entity("STunder.Data.Models.ProjectTag", b =>
+            modelBuilder.Entity("STunder.Data.Models.QuestionnaireTag", b =>
                 {
-                    b.Property<int>("ProjectId")
+                    b.Property<int>("QuestionnaireId")
                         .HasColumnType("int")
-                        .HasColumnName("project_id");
+                        .HasColumnName("questionnaire_id");
 
                     b.Property<int>("TagId")
                         .HasColumnType("int")
                         .HasColumnName("tag_id");
 
-                    b.HasKey("ProjectId", "TagId");
+                    b.HasKey("QuestionnaireId", "TagId");
 
                     b.HasIndex("TagId");
 
-                    b.ToTable("Project_tags", (string)null);
+                    b.ToTable("Questionnaire_tags", (string)null);
+                });
+
+            modelBuilder.Entity("STunder.Data.Models.Response", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int>("CandidateId")
+                        .HasColumnType("int")
+                        .HasColumnName("candidate_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("decided_at");
+
+                    b.Property<int?>("GroupId")
+                        .HasColumnType("int")
+                        .HasColumnName("group_id");
+
+                    b.Property<int>("QuestionnaireId")
+                        .HasColumnType("int")
+                        .HasColumnName("questionnaire_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidateId");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("QuestionnaireId", "CandidateId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_responses_questionnaire_candidate");
+
+                    b.ToTable("Responses", (string)null);
                 });
 
             modelBuilder.Entity("STunder.Data.Models.Tag", b =>
@@ -264,6 +293,10 @@ namespace STunder.Data.Migrations
                         .HasColumnName("name_tag");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NameTag")
+                        .IsUnique()
+                        .HasDatabaseName("ux_tags_name_tag");
 
                     b.ToTable("Tags", (string)null);
                 });
@@ -283,7 +316,7 @@ namespace STunder.Data.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("avatar_url");
 
-                    b.Property<DateTime>("BirthDate")
+                    b.Property<DateTime?>("BirthDate")
                         .HasColumnType("date")
                         .HasColumnName("birth_date");
 
@@ -300,8 +333,8 @@ namespace STunder.Data.Migrations
                         .HasColumnName("cohort");
 
                     b.Property<string>("Description")
-                        .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
                         .HasColumnName("description");
 
                     b.Property<string>("FirstName")
@@ -310,13 +343,14 @@ namespace STunder.Data.Migrations
                         .HasColumnType("varchar(50)")
                         .HasColumnName("first_name");
 
-                    b.Property<bool>("Gender")
-                        .HasColumnType("tinyint(1)")
+                    b.Property<int?>("Gender")
+                        .HasColumnType("int")
                         .HasColumnName("gender");
 
                     b.Property<string>("Group")
                         .IsRequired()
-                        .HasColumnType("char(10)")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
                         .HasColumnName("group");
 
                     b.Property<bool>("IsOnline")
@@ -330,7 +364,6 @@ namespace STunder.Data.Migrations
                         .HasColumnName("last_name");
 
                     b.Property<string>("MiddleName")
-                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)")
                         .HasColumnName("middle_name");
@@ -339,11 +372,14 @@ namespace STunder.Data.Migrations
                         .HasColumnType("tinyint(1)")
                         .HasColumnName("role_user");
 
-                    b.Property<int>("UserJournalId")
-                        .HasColumnType("int")
-                        .HasColumnName("user_journal_id");
+                    b.Property<long>("UserJournalId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserJournalId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_users_user_journal_id");
 
                     b.ToTable("Users", (string)null);
                 });
@@ -365,26 +401,15 @@ namespace STunder.Data.Migrations
                     b.ToTable("User_tags", (string)null);
                 });
 
-            modelBuilder.Entity("STunder.Data.Models.Chat", b =>
-                {
-                    b.HasOne("STunder.Data.Models.Group", "Group")
-                        .WithOne("Chat")
-                        .HasForeignKey("STunder.Data.Models.Chat", "GroupId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Group");
-                });
-
             modelBuilder.Entity("STunder.Data.Models.Group", b =>
                 {
-                    b.HasOne("STunder.Data.Models.Project", "Project")
+                    b.HasOne("STunder.Data.Models.Questionnaire", "Questionnaire")
                         .WithMany("Groups")
-                        .HasForeignKey("ProjectId")
+                        .HasForeignKey("QuestionnaireId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Project");
+                    b.Navigation("Questionnaire");
                 });
 
             modelBuilder.Entity("STunder.Data.Models.GroupMember", b =>
@@ -408,9 +433,9 @@ namespace STunder.Data.Migrations
 
             modelBuilder.Entity("STunder.Data.Models.Message", b =>
                 {
-                    b.HasOne("STunder.Data.Models.Chat", "Chat")
+                    b.HasOne("STunder.Data.Models.Group", "Group")
                         .WithMany("Messages")
-                        .HasForeignKey("ChatId")
+                        .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -420,7 +445,7 @@ namespace STunder.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Chat");
+                    b.Navigation("Group");
 
                     b.Navigation("Sender");
                 });
@@ -436,34 +461,60 @@ namespace STunder.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("STunder.Data.Models.Project", b =>
+            modelBuilder.Entity("STunder.Data.Models.Questionnaire", b =>
                 {
                     b.HasOne("STunder.Data.Models.User", "Owner")
-                        .WithMany("Projects")
-                        .HasForeignKey("UserId")
+                        .WithMany("Questionnaires")
+                        .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Owner");
                 });
 
-            modelBuilder.Entity("STunder.Data.Models.ProjectTag", b =>
+            modelBuilder.Entity("STunder.Data.Models.QuestionnaireTag", b =>
                 {
-                    b.HasOne("STunder.Data.Models.Project", "Project")
-                        .WithMany("ProjectTags")
-                        .HasForeignKey("ProjectId")
+                    b.HasOne("STunder.Data.Models.Questionnaire", "Questionnaire")
+                        .WithMany("QuestionnaireTags")
+                        .HasForeignKey("QuestionnaireId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("STunder.Data.Models.Tag", "Tag")
-                        .WithMany("ProjectTags")
+                        .WithMany("QuestionnaireTags")
                         .HasForeignKey("TagId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Project");
+                    b.Navigation("Questionnaire");
 
                     b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("STunder.Data.Models.Response", b =>
+                {
+                    b.HasOne("STunder.Data.Models.User", "Candidate")
+                        .WithMany("Responses")
+                        .HasForeignKey("CandidateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("STunder.Data.Models.Group", "PersonalGroup")
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("STunder.Data.Models.Questionnaire", "Questionnaire")
+                        .WithMany("Responses")
+                        .HasForeignKey("QuestionnaireId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Candidate");
+
+                    b.Navigation("PersonalGroup");
+
+                    b.Navigation("Questionnaire");
                 });
 
             modelBuilder.Entity("STunder.Data.Models.UserTag", b =>
@@ -485,28 +536,25 @@ namespace STunder.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("STunder.Data.Models.Chat", b =>
+            modelBuilder.Entity("STunder.Data.Models.Group", b =>
                 {
+                    b.Navigation("Members");
+
                     b.Navigation("Messages");
                 });
 
-            modelBuilder.Entity("STunder.Data.Models.Group", b =>
-                {
-                    b.Navigation("Chat");
-
-                    b.Navigation("Members");
-                });
-
-            modelBuilder.Entity("STunder.Data.Models.Project", b =>
+            modelBuilder.Entity("STunder.Data.Models.Questionnaire", b =>
                 {
                     b.Navigation("Groups");
 
-                    b.Navigation("ProjectTags");
+                    b.Navigation("QuestionnaireTags");
+
+                    b.Navigation("Responses");
                 });
 
             modelBuilder.Entity("STunder.Data.Models.Tag", b =>
                 {
-                    b.Navigation("ProjectTags");
+                    b.Navigation("QuestionnaireTags");
 
                     b.Navigation("UserTags");
                 });
@@ -519,7 +567,9 @@ namespace STunder.Data.Migrations
 
                     b.Navigation("Notifications");
 
-                    b.Navigation("Projects");
+                    b.Navigation("Questionnaires");
+
+                    b.Navigation("Responses");
 
                     b.Navigation("UserTags");
                 });

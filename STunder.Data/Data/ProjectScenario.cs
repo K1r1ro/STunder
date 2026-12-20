@@ -3,39 +3,41 @@ using STunder.Data.Models;
 
 namespace STunder.Data.Data;
 
-public static class ProjectScenario
+public static class QuestionnaireScenario
 {
-    public static Project CreateProject(
+    public static Questionnaire CreateQuestionnaire(
         AppDbContext db,
         int ownerId,
         string title,
         string description,
-        DateTime deadline,
+        DateTime? deadline,
+        int teamNeeded,
         IEnumerable<int> tagIds,
+        string? status = null,
         string? eventName = null)
     {
         var ids = tagIds.Distinct().ToList();
         var tags = db.Tags.Where(t => ids.Contains(t.Id)).ToList();
 
         if (tags.Count != ids.Count)
-        {
             throw new InvalidOperationException("Не все теги найдены.");
-        }
 
-        return CreateProjectWithTags(db, ownerId, title, description, deadline, tags, eventName);
+        return CreateQuestionnaireWithTags(db, ownerId, title, description, deadline, teamNeeded, tags, status, eventName);
     }
 
-    public static Project CreateProjectByTagNames(
+    public static Questionnaire CreateQuestionnaireByTagNames(
         AppDbContext db,
         int ownerId,
         string title,
         string description,
-        DateTime deadline,
+        DateTime? deadline,
+        int teamNeeded,
         IEnumerable<string> tagNames,
+        string? status = null,
         string? eventName = null)
     {
         var tags = GetOrCreateTags(db, tagNames);
-        return CreateProjectWithTags(db, ownerId, title, description, deadline, tags, eventName);
+        return CreateQuestionnaireWithTags(db, ownerId, title, description, deadline, teamNeeded, tags, status, eventName);
     }
 
     public static List<Tag> GetOrCreateTags(AppDbContext db, IEnumerable<string> names)
@@ -47,16 +49,12 @@ public static class ProjectScenario
             .ToList();
 
         if (cleaned.Count == 0)
-        {
             throw new InvalidOperationException("Нужен хотя бы один тег.");
-        }
 
         foreach (var name in cleaned)
         {
             if (name.Length > 50)
-            {
                 throw new InvalidOperationException($"Тег «{name}» длиннее 50 символов.");
-            }
         }
 
         var existing = db.Tags
@@ -82,13 +80,15 @@ public static class ProjectScenario
         return result;
     }
 
-    public static Project CreateProjectWithTags(
+    public static Questionnaire CreateQuestionnaireWithTags(
         AppDbContext db,
         int ownerId,
         string title,
         string description,
-        DateTime deadline,
+        DateTime? deadline,
+        int teamNeeded,
         IEnumerable<Tag> tags,
+        string? status = null,
         string? eventName = null)
     {
         var owner = db.Users.Find(ownerId)
@@ -100,46 +100,40 @@ public static class ProjectScenario
             .Select(g => g.First())
             .ToList();
 
-        var project = new Project
+        var questionnaire = new Questionnaire
         {
             Owner = owner,
             Title = title,
             Description = description,
+            Status = status ?? "open",
+            TeamNeeded = teamNeeded,
+            TeamFilled = 1, // владелец
             Deadline = deadline,
-            Event = eventName
+            CreatedAt = DateTime.UtcNow
         };
 
         foreach (var tag in uniqueTags)
-        {
-            project.ProjectTags.Add(new ProjectTag { Project = project, Tag = tag });
-        }
+            questionnaire.QuestionnaireTags.Add(new QuestionnaireTag { Questionnaire = questionnaire, Tag = tag });
 
+        // общий чат группы (Type = "group")
         var group = new Group
         {
-            Project = project,
+            Questionnaire = questionnaire,
+            Type = "group",
+            Title = title,
+            CreatedAt = DateTime.UtcNow,
             IsOnline = true,
             IsDeleted = false,
-            IsHidden = false,
-            IsPersonal = false
+            IsHidden = false
         };
 
-        var chat = new Chat
-        {
-            Group = group,
-            Title = title,
-            CreatedDate = DateTime.UtcNow,
-            IsDeleted = false
-        };
-
-        group.Chat = chat;
         group.Members.Add(new GroupMember { Group = group, User = owner, Role = true });
 
-
-        project.Groups.Add(group);
-        db.Projects.Add(project);
+        questionnaire.Groups.Add(group);
+        db.Questionnaires.Add(questionnaire);
         db.SaveChanges();
 
-        return project;
+        return questionnaire;
     }
 
     public static GroupMember AddMember(AppDbContext db, int groupId, int userId, bool role = false)
@@ -151,9 +145,7 @@ public static class ProjectScenario
             ?? throw new InvalidOperationException($"Пользователь {userId} не найден.");
 
         if (group.Members.Any(m => m.UserId == userId))
-        {
             throw new InvalidOperationException("Пользователь уже состоит в группе.");
-        }
 
         var member = new GroupMember { Group = group, User = user, Role = role };
         group.Members.Add(member);
@@ -162,15 +154,13 @@ public static class ProjectScenario
         return member;
     }
 
-    public static Chat CreatePersonalChat(AppDbContext db, int projectId, int ownerId, int otherUserId)
+    public static Group CreatePersonalGroup(AppDbContext db, int questionnaireId, int ownerId, int otherUserId)
     {
         if (ownerId == otherUserId)
-        {
             throw new InvalidOperationException("Личный чат должен быть с другим пользователем.");
-        }
 
-        var project = db.Projects.Find(projectId)
-            ?? throw new InvalidOperationException($"Проект {projectId} не найден.");
+        var questionnaire = db.Questionnaires.Find(questionnaireId)
+            ?? throw new InvalidOperationException($"Анкета {questionnaireId} не найдена.");
 
         var owner = db.Users.Find(ownerId)
             ?? throw new InvalidOperationException($"Пользователь {ownerId} не найден.");
@@ -180,103 +170,145 @@ public static class ProjectScenario
 
         var group = new Group
         {
-            Project = project,
+            Questionnaire = questionnaire,
+            Type = "personal",
+            Title = $"{other.LastName} {other.FirstName}",
+            CreatedAt = DateTime.UtcNow,
             IsOnline = true,
             IsDeleted = false,
-            IsHidden = false,
-            IsPersonal = true
+            IsHidden = false
         };
 
-        var chat = new Chat
-        {
-            Group = group,
-            Title = $"{other.LastName} {other.FirstName}",
-            CreatedDate = DateTime.UtcNow,
-            IsDeleted = false
-        };
-
-        group.Chat = chat;
         group.Members.Add(new GroupMember { Group = group, User = owner, Role = true });
         group.Members.Add(new GroupMember { Group = group, User = other, Role = false });
 
         db.Groups.Add(group);
         db.SaveChanges();
 
-        return chat;
+        return group;
     }
 
-    public static Message SendMessage(AppDbContext db, int chatId, int senderId, string text)
+    public static Response AcceptResponse(AppDbContext db, int responseId, int ownerId)
     {
-        var chat = db.Chats.Find(chatId)
-            ?? throw new InvalidOperationException($"Чат {chatId} не найден.");
+        var response = db.Responses
+            .Include(r => r.Questionnaire)
+            .Include(r => r.Candidate)
+            .FirstOrDefault(r => r.Id == responseId)
+            ?? throw new InvalidOperationException($"Отклик {responseId} не найден.");
+
+        if (response.Questionnaire.OwnerId != ownerId)
+            throw new InvalidOperationException("Принимать отклик может только владелец анкеты.");
+
+        if (response.Status == "accepted")
+            return response;
+
+        response.Status = "accepted";
+        response.DecidedAt = DateTime.UtcNow;
+
+        // 1. кандидат в группу анкеты
+        var mainGroup = db.Groups
+            .Include(g => g.Members)
+            .FirstOrDefault(g => g.QuestionnaireId == response.QuestionnaireId && g.Type == "group")
+            ?? throw new InvalidOperationException("У анкеты нет общей группы.");
+
+        if (mainGroup.Members.All(m => m.UserId != response.CandidateId))
+            mainGroup.Members.Add(new GroupMember { Group = mainGroup, User = response.Candidate, Role = false });
+
+        // 2. личный чат
+        var personal = CreatePersonalGroup(db, response.QuestionnaireId, ownerId, response.CandidateId);
+        response.PersonalGroup = personal;
+        response.GroupId = personal.Id;
+
+        // 3. team_filled
+        response.Questionnaire.TeamFilled++;
+
+        db.SaveChanges();
+        return response;
+    }
+
+    public static Message SendMessage(AppDbContext db, int groupId, int senderId, string text)
+    {
+        var group = db.Groups.Find(groupId)
+            ?? throw new InvalidOperationException($"Группа {groupId} не найдена.");
 
         var sender = db.Users.Find(senderId)
             ?? throw new InvalidOperationException($"Пользователь {senderId} не найден.");
 
         var message = new Message
         {
-            Chat = chat,
+            Group = group,
             Sender = sender,
             Text = text,
             SentAt = DateTime.UtcNow
         };
 
-        chat.Messages.Add(message);
+        group.Messages.Add(message);
         db.SaveChanges();
 
-        chat.LastMessageId = message.Id;
+        group.LastMessageId = message.Id;
         db.SaveChanges();
 
         return message;
     }
 
-    public static List<Project> GetProjectsForUser(AppDbContext db, int userId)
+    public static List<Questionnaire> GetQuestionnairesForUser(AppDbContext db, int userId)
     {
         var userTagIds = db.UserTags
             .Where(ut => ut.UserId == userId)
             .Select(ut => ut.TagId);
 
-        return db.Projects
-            .Include(p => p.Owner)
-            .Where(p => p.ProjectTags.Any(pt => userTagIds.Contains(pt.TagId)))
-            .OrderBy(p => p.Id)
+        return db.Questionnaires
+            .Include(q => q.Owner)
+            .Where(q => q.QuestionnaireTags.Any(qt => userTagIds.Contains(qt.TagId)))
+            .OrderBy(q => q.Id)
             .ToList();
     }
 
-    public static Project RunDemo(AppDbContext db)
+    public static Questionnaire RunDemo(AppDbContext db)
     {
         const string title = "Демо-анкета: команда для хакатона";
 
-        var existing = db.Projects.FirstOrDefault(p => p.Title == title);
+        var existing = db.Questionnaires.FirstOrDefault(q => q.Title == title);
         if (existing is not null)
-        {
             return existing;
-        }
 
         var owner = db.Users.First(u => u.UserJournalId == 1001);
         var member = db.Users.First(u => u.UserJournalId == 1002);
-        var project = CreateProjectByTagNames(
+
+        var questionnaire = CreateQuestionnaireByTagNames(
             db,
             owner.Id,
             title,
             "Демо-сценарий: владелец создал анкету, второй пользователь откликнулся, отклик приняли.",
             new DateTime(2027, 6, 1),
+            2,
             new[] { "C#", "MySQL" },
+            "open",
             "Демо-хакатон");
 
-        var group = db.Groups
-            .Include(g => g.Chat)
-            .First(g => g.ProjectId == project.Id && !g.IsPersonal);
+        var mainGroup = db.Groups
+            .Include(g => g.Members)
+            .First(g => g.QuestionnaireId == questionnaire.Id && g.Type == "group");
 
-        AddMember(db, group.Id, member.Id); 
+        if (mainGroup.Members.All(m => m.UserId != member.Id))
+            AddMember(db, mainGroup.Id, member.Id);
 
-        var chat = group.Chat
-            ?? throw new InvalidOperationException("У группы проекта нет чата.");
+        // отклик + принятие (создаёт личный чат)
+        var response = new Response
+        {
+            Questionnaire = questionnaire,
+            Candidate = member,
+            Status = "pending",
+            CreatedAt = DateTime.UtcNow
+        };
+        db.Responses.Add(response);
+        db.SaveChanges();
 
-        SendMessage(db, chat.Id, owner.Id, "Привет! Добро пожаловать в проект.");
-        SendMessage(db, chat.Id, member.Id, "Спасибо, готов работать.");
-        CreatePersonalChat(db, project.Id, owner.Id, member.Id);
+        AcceptResponse(db, response.Id, owner.Id);
 
-        return project;
+        SendMessage(db, mainGroup.Id, owner.Id, "Привет! Добро пожаловать в проект.");
+        SendMessage(db, mainGroup.Id, member.Id, "Спасибо, готов работать.");
+
+        return questionnaire;
     }
 }

@@ -7,10 +7,9 @@ public static class DbSeeder
     public static void Seed(AppDbContext db)
     {
         if (db.Users.Any())
-        {
             return;
-        }
 
+        //  Теги 
         var csharp = new Tag { NameTag = "C#" };
         var aspnet = new Tag { NameTag = "ASP.NET Core" };
         var mysql = new Tag { NameTag = "MySQL" };
@@ -34,6 +33,7 @@ public static class DbSeeder
             analyst, uiux, python, js, react, sql, git, docker, teacherTag
         };
 
+        //  Пользователи 
         var vetrov = new User
         {
             UserJournalId = 1001,
@@ -42,16 +42,14 @@ public static class DbSeeder
             FirstName = "Алексей",
             MiddleName = "Иванович",
             IsOnline = true,
-            Group = "ИС-21",
-            AvatarUrl = null,
+            Group = "9/3-РПО-24/1",
             Cohort = "2024",
             BirthDate = new DateTime(2004, 5, 12),
             Age = 22,
-            Gender = true,
+            Gender = 1,
             Branch = "Москва",
             Description = "Backend-разработчик"
         };
-
         var sokolova = new User
         {
             UserJournalId = 1002,
@@ -60,16 +58,14 @@ public static class DbSeeder
             FirstName = "Мария",
             MiddleName = "Сергеевна",
             IsOnline = true,
-            Group = "ИС-21",
-            AvatarUrl = null,
+            Group = "9/3-КГиД-24/1",
             Cohort = "2024",
             BirthDate = new DateTime(2004, 8, 23),
             Age = 22,
-            Gender = false,
+            Gender = 0,
             Branch = "Москва",
             Description = "UI/UX и фронтенд"
         };
-
         var orlov = new User
         {
             UserJournalId = 1003,
@@ -78,16 +74,14 @@ public static class DbSeeder
             FirstName = "Дмитрий",
             MiddleName = "Андреевич",
             IsOnline = true,
-            Group = "ПИ-22",
-            AvatarUrl = null,
+            Group = "9/3-РПО-24/1",
             Cohort = "2024",
             BirthDate = new DateTime(2003, 11, 2),
             Age = 23,
-            Gender = true,
+            Gender = 1,
             Branch = "Москва",
             Description = "Люблю C# и Python"
         };
-
         var lebedeva = new User
         {
             UserJournalId = 1004,
@@ -96,16 +90,14 @@ public static class DbSeeder
             FirstName = "Анна",
             MiddleName = "Викторовна",
             IsOnline = false,
-            Group = "ПИ-22",
-            AvatarUrl = null,
+            Group = "9/3-КГиД-24/1",
             Cohort = "2024",
             BirthDate = new DateTime(2004, 2, 17),
-            Age = 22,
-            Gender = false,
+            Age = 21,
+            Gender = 0,
             Branch = "Москва",
-            Description = "Аналитик и тестировщик"
+            Description = "Дизайнер"
         };
-
         var gromova = new User
         {
             UserJournalId = 1005,
@@ -115,15 +107,13 @@ public static class DbSeeder
             MiddleName = "Павловна",
             IsOnline = false,
             Group = "PREP",
-            AvatarUrl = null,
             Cohort = "2023",
             BirthDate = new DateTime(1985, 6, 30),
             Age = 41,
-            Gender = false,
+            Gender = 0,
             Branch = "Москва",
             Description = "Преподаватель backend"
         };
-
         var morozov = new User
         {
             UserJournalId = 1006,
@@ -132,16 +122,14 @@ public static class DbSeeder
             FirstName = "Павел",
             MiddleName = "Игоревич",
             IsOnline = true,
-            Group = "ИС-23",
-            AvatarUrl = null,
+            Group = "9/3-КГиД-24/1",
             Cohort = "2025",
             BirthDate = new DateTime(2005, 9, 14),
             Age = 21,
-            Gender = true,
+            Gender = 1,
             Branch = "Москва",
             Description = "Фронтенд и дизайн"
         };
-
         var belova = new User
         {
             UserJournalId = 1007,
@@ -150,16 +138,14 @@ public static class DbSeeder
             FirstName = "Ольга",
             MiddleName = "Дмитриевна",
             IsOnline = false,
-            Group = "ИС-23",
-            AvatarUrl = null,
+            Group = "9/3-РПО-23/1",
             Cohort = "2025",
             BirthDate = new DateTime(2005, 12, 5),
             Age = 21,
-            Gender = false,
+            Gender = 0,
             Branch = "Москва",
             Description = "Тестирование и аналитика"
         };
-
         var novikov = new User
         {
             UserJournalId = 1008,
@@ -168,12 +154,11 @@ public static class DbSeeder
             FirstName = "Сергей",
             MiddleName = "Олегович",
             IsOnline = true,
-            Group = "ПИ-21",
-            AvatarUrl = null,
+            Group = "9/3-РПО-23/1",
             Cohort = "2023",
             BirthDate = new DateTime(2003, 3, 21),
             Age = 23,
-            Gender = true,
+            Gender = 1,
             Branch = "Москва",
             Description = "Python и инфраструктура"
         };
@@ -220,117 +205,89 @@ public static class DbSeeder
         novikov.UserTags.Add(new UserTag { User = novikov, Tag = docker });
         novikov.UserTags.Add(new UserTag { User = novikov, Tag = sql });
 
-        var project1 = new Project
+        //  Анкеты 
+        var q1 = new Questionnaire
         {
             Owner = vetrov,
             Title = "Платформа для студенческих проектов",
             Description = "Сервис, где студенты находят команду и проекты.",
-            ImageUrl = null,
-            Code = "ST-001",
+            Status = "open",
+            TeamNeeded = 3,
+            TeamFilled = 1,
             Deadline = new DateTime(2027, 3, 1),
-            Event = "Хакатон «Цифровой прорыв» 2026"
+            CreatedAt = DateTime.UtcNow.AddDays(-20)
         };
+        q1.QuestionnaireTags.Add(new QuestionnaireTag { Questionnaire = q1, Tag = programmer });
+        q1.QuestionnaireTags.Add(new QuestionnaireTag { Questionnaire = q1, Tag = csharp });
+        q1.QuestionnaireTags.Add(new QuestionnaireTag { Questionnaire = q1, Tag = mysql });
+        q1.QuestionnaireTags.Add(new QuestionnaireTag { Questionnaire = q1, Tag = aspnet });
 
-        var project2 = new Project
+        var q2 = new Questionnaire
         {
             Owner = sokolova,
             Title = "Мобильный помощник студента",
             Description = "Приложение с расписанием, дедлайнами и заметками.",
-            ImageUrl = null,
-            Code = "ST-002",
+            Status = "open",
+            TeamNeeded = 2,
+            TeamFilled = 1,
             Deadline = new DateTime(2027, 4, 15),
-            Event = null
+            CreatedAt = DateTime.UtcNow.AddDays(-15)
         };
+        q2.QuestionnaireTags.Add(new QuestionnaireTag { Questionnaire = q2, Tag = designer });
+        q2.QuestionnaireTags.Add(new QuestionnaireTag { Questionnaire = q2, Tag = uiux });
+        q2.QuestionnaireTags.Add(new QuestionnaireTag { Questionnaire = q2, Tag = js });
+        q2.QuestionnaireTags.Add(new QuestionnaireTag { Questionnaire = q2, Tag = react });
 
-        var project3 = new Project
+        var q3 = new Questionnaire
         {
             Owner = lebedeva,
             Title = "Аналитика учебных данных",
             Description = "Дашборд по успеваемости и посещаемости.",
-            ImageUrl = null,
-            Code = "ST-003",
+            Status = "open",
+            TeamNeeded = 2,
+            TeamFilled = 1,
             Deadline = new DateTime(2027, 5, 20),
-            Event = "Весенняя конференция"
+            CreatedAt = DateTime.UtcNow.AddDays(-10)
         };
+        q3.QuestionnaireTags.Add(new QuestionnaireTag { Questionnaire = q3, Tag = analyst });
+        q3.QuestionnaireTags.Add(new QuestionnaireTag { Questionnaire = q3, Tag = sql });
+        q3.QuestionnaireTags.Add(new QuestionnaireTag { Questionnaire = q3, Tag = python });
+        q3.QuestionnaireTags.Add(new QuestionnaireTag { Questionnaire = q3, Tag = mysql });
 
-        var projects = new List<Project> { project1, project2, project3 };
+        var questionnaires = new List<Questionnaire> { q1, q2, q3 };
+        db.Questionnaires.AddRange(questionnaires);
 
-        project1.ProjectTags.Add(new ProjectTag { Project = project1, Tag = programmer });
-        project1.ProjectTags.Add(new ProjectTag { Project = project1, Tag = csharp });
-        project1.ProjectTags.Add(new ProjectTag { Project = project1, Tag = mysql });
-        project1.ProjectTags.Add(new ProjectTag { Project = project1, Tag = aspnet });
-
-        project2.ProjectTags.Add(new ProjectTag { Project = project2, Tag = designer });
-        project2.ProjectTags.Add(new ProjectTag { Project = project2, Tag = uiux });
-        project2.ProjectTags.Add(new ProjectTag { Project = project2, Tag = js });
-        project2.ProjectTags.Add(new ProjectTag { Project = project2, Tag = react });
-
-        project3.ProjectTags.Add(new ProjectTag { Project = project3, Tag = analyst });
-        project3.ProjectTags.Add(new ProjectTag { Project = project3, Tag = sql });
-        project3.ProjectTags.Add(new ProjectTag { Project = project3, Tag = python });
-        project3.ProjectTags.Add(new ProjectTag { Project = project3, Tag = mysql });
-
+        //  Общие группы (чаты анкет) 
         var group1 = new Group
         {
-            Project = project1,
-            MessageId = null,
+            Questionnaire = q1,
+            Type = "group",
+            Title = q1.Title,
+            CreatedAt = DateTime.UtcNow.AddDays(-20),
             IsOnline = true,
             IsDeleted = false,
-            IsHidden = false,
-            IsPersonal = false
+            IsHidden = false
         };
-
         var group2 = new Group
         {
-            Project = project2,
-            MessageId = null,
+            Questionnaire = q2,
+            Type = "group",
+            Title = q2.Title,
+            CreatedAt = DateTime.UtcNow.AddDays(-15),
             IsOnline = true,
             IsDeleted = false,
-            IsHidden = false,
-            IsPersonal = false
+            IsHidden = false
         };
-
         var group3 = new Group
         {
-            Project = project3,
-            MessageId = null,
+            Questionnaire = q3,
+            Type = "group",
+            Title = q3.Title,
+            CreatedAt = DateTime.UtcNow.AddDays(-10),
             IsOnline = true,
             IsDeleted = false,
-            IsHidden = false,
-            IsPersonal = false
+            IsHidden = false
         };
-
-        var personal1 = new Group
-        {
-            Project = project1,
-            MessageId = null,
-            IsOnline = true,
-            IsDeleted = false,
-            IsHidden = false,
-            IsPersonal = true
-        };
-
-        var personal2 = new Group
-        {
-            Project = project2,
-            MessageId = null,
-            IsOnline = true,
-            IsDeleted = false,
-            IsHidden = false,
-            IsPersonal = true
-        };
-
-        var personal3 = new Group
-        {
-            Project = project3,
-            MessageId = null,
-            IsOnline = true,
-            IsDeleted = false,
-            IsHidden = false,
-            IsPersonal = true
-        };
-
-        var groups = new List<Group> { group1, group2, group3, personal1, personal2, personal3 };
 
         group1.Members.Add(new GroupMember { Group = group1, User = vetrov, Role = true });
         group1.Members.Add(new GroupMember { Group = group1, User = orlov, Role = false });
@@ -344,227 +301,223 @@ public static class DbSeeder
         group3.Members.Add(new GroupMember { Group = group3, User = novikov, Role = false });
         group3.Members.Add(new GroupMember { Group = group3, User = gromova, Role = false });
 
-        personal1.Members.Add(new GroupMember { Group = personal1, User = vetrov, Role = true });
-        personal1.Members.Add(new GroupMember { Group = personal1, User = orlov, Role = false });
+        db.Groups.AddRange(group1, group2, group3);
 
-        personal2.Members.Add(new GroupMember { Group = personal2, User = sokolova, Role = true });
-        personal2.Members.Add(new GroupMember { Group = personal2, User = morozov, Role = false });
-
-        personal3.Members.Add(new GroupMember { Group = personal3, User = lebedeva, Role = true });
-        personal3.Members.Add(new GroupMember { Group = personal3, User = novikov, Role = false });
-
-        var chat1 = new Chat
+        //  Сообщения в общих чатах 
+        group1.Messages.Add(new Message
         {
             Group = group1,
-            Title = project1.Title,
-            CreatedDate = DateTime.UtcNow.AddDays(-20),
-            IsDeleted = false,
-            LastMessageId = null
-        };
-
-        var chat2 = new Chat
-        {
-            Group = group2,
-            Title = project2.Title,
-            CreatedDate = DateTime.UtcNow.AddDays(-15),
-            IsDeleted = false,
-            LastMessageId = null
-        };
-
-        var chat3 = new Chat
-        {
-            Group = group3,
-            Title = project3.Title,
-            CreatedDate = DateTime.UtcNow.AddDays(-10),
-            IsDeleted = false,
-            LastMessageId = null
-        };
-
-        var personalChat1 = new Chat
-        {
-            Group = personal1,
-            Title = "Орлов Дмитрий",
-            CreatedDate = DateTime.UtcNow.AddDays(-8),
-            IsDeleted = false,
-            LastMessageId = null
-        };
-
-        var personalChat2 = new Chat
-        {
-            Group = personal2,
-            Title = "Морозов Павел",
-            CreatedDate = DateTime.UtcNow.AddDays(-7),
-            IsDeleted = false,
-            LastMessageId = null
-        };
-
-        var personalChat3 = new Chat
-        {
-            Group = personal3,
-            Title = "Новиков Сергей",
-            CreatedDate = DateTime.UtcNow.AddDays(-6),
-            IsDeleted = false,
-            LastMessageId = null
-        };
-
-        group1.Chat = chat1;
-        group2.Chat = chat2;
-        group3.Chat = chat3;
-        personal1.Chat = personalChat1;
-        personal2.Chat = personalChat2;
-        personal3.Chat = personalChat3;
-
-        chat1.Messages.Add(new Message
-        {
-            Chat = chat1,
             Sender = vetrov,
             Text = "Привет! Ищем в команду разработчика и дизайнера.",
             SentAt = DateTime.UtcNow.AddDays(-20).AddMinutes(10)
         });
-        chat1.Messages.Add(new Message
+        group1.Messages.Add(new Message
         {
-            Chat = chat1,
+            Group = group1,
             Sender = orlov,
             Text = "Я могу взяться за backend.",
             SentAt = DateTime.UtcNow.AddDays(-20).AddMinutes(25)
         });
-        chat1.Messages.Add(new Message
+        group1.Messages.Add(new Message
         {
-            Chat = chat1,
+            Group = group1,
             Sender = sokolova,
             Text = "Посмотрю дизайн и предложу макет.",
             SentAt = DateTime.UtcNow.AddDays(-20).AddMinutes(40)
         });
 
-        chat2.Messages.Add(new Message
+        group2.Messages.Add(new Message
         {
-            Chat = chat2,
+            Group = group2,
             Sender = sokolova,
             Text = "Нужен фронтенд и UI для приложения.",
             SentAt = DateTime.UtcNow.AddDays(-15).AddMinutes(5)
         });
-        chat2.Messages.Add(new Message
+        group2.Messages.Add(new Message
         {
-            Chat = chat2,
+            Group = group2,
             Sender = morozov,
             Text = "Могу помочь с React.",
             SentAt = DateTime.UtcNow.AddDays(-15).AddMinutes(20)
         });
-        chat2.Messages.Add(new Message
+        group2.Messages.Add(new Message
         {
-            Chat = chat2,
+            Group = group2,
             Sender = belova,
             Text = "Проверю сценарии и тесты.",
             SentAt = DateTime.UtcNow.AddDays(-15).AddMinutes(35)
         });
 
-        chat3.Messages.Add(new Message
+        group3.Messages.Add(new Message
         {
-            Chat = chat3,
+            Group = group3,
             Sender = lebedeva,
             Text = "Нужны SQL и Python для аналитики.",
             SentAt = DateTime.UtcNow.AddDays(-10).AddMinutes(5)
         });
-        chat3.Messages.Add(new Message
+        group3.Messages.Add(new Message
         {
-            Chat = chat3,
+            Group = group3,
             Sender = novikov,
             Text = "Готов подключиться.",
             SentAt = DateTime.UtcNow.AddDays(-10).AddMinutes(20)
         });
-        chat3.Messages.Add(new Message
+        group3.Messages.Add(new Message
         {
-            Chat = chat3,
+            Group = group3,
             Sender = gromova,
             Text = "Помогу с данными и проверкой.",
             SentAt = DateTime.UtcNow.AddDays(-10).AddMinutes(35)
         });
 
-        personalChat1.Messages.Add(new Message
+        db.SaveChanges();
+
+
+        group1.LastMessageId = group1.Messages.OrderBy(m => m.SentAt).Last().Id;
+        group2.LastMessageId = group2.Messages.OrderBy(m => m.SentAt).Last().Id;
+        group3.LastMessageId = group3.Messages.OrderBy(m => m.SentAt).Last().Id;
+
+        //  Отклики и личные чаты (вариант Б: Group.Type = personal) 
+        var personal1 = new Group
         {
-            Chat = personalChat1,
+            Questionnaire = q1,
+            Type = "personal",
+            Title = "Орлов Дмитрий",
+            CreatedAt = DateTime.UtcNow.AddDays(-8),
+            IsOnline = true,
+            IsDeleted = false,
+            IsHidden = false
+        };
+        personal1.Members.Add(new GroupMember { Group = personal1, User = vetrov, Role = true });
+        personal1.Members.Add(new GroupMember { Group = personal1, User = orlov, Role = false });
+        personal1.Messages.Add(new Message
+        {
+            Group = personal1,
             Sender = vetrov,
             Text = "Привет, ты ещё ищешь проект?",
             SentAt = DateTime.UtcNow.AddDays(-8).AddMinutes(5)
         });
-        personalChat1.Messages.Add(new Message
+        personal1.Messages.Add(new Message
         {
-            Chat = personalChat1,
+            Group = personal1,
             Sender = orlov,
             Text = "Да, интересно, расскажи подробнее.",
             SentAt = DateTime.UtcNow.AddDays(-8).AddMinutes(20)
         });
 
-        personalChat2.Messages.Add(new Message
+        var personal2 = new Group
         {
-            Chat = personalChat2,
+            Questionnaire = q2,
+            Type = "personal",
+            Title = "Морозов Павел",
+            CreatedAt = DateTime.UtcNow.AddDays(-7),
+            IsOnline = true,
+            IsDeleted = false,
+            IsHidden = false
+        };
+        personal2.Members.Add(new GroupMember { Group = personal2, User = sokolova, Role = true });
+        personal2.Members.Add(new GroupMember { Group = personal2, User = morozov, Role = false });
+        personal2.Messages.Add(new Message
+        {
+            Group = personal2,
             Sender = sokolova,
             Text = "Привет! Посмотрела твой профиль.",
             SentAt = DateTime.UtcNow.AddDays(-7).AddMinutes(5)
         });
-        personalChat2.Messages.Add(new Message
+        personal2.Messages.Add(new Message
         {
-            Chat = personalChat2,
+            Group = personal2,
             Sender = morozov,
             Text = "Спасибо, давай обсудим.",
             SentAt = DateTime.UtcNow.AddDays(-7).AddMinutes(20)
         });
 
-        personalChat3.Messages.Add(new Message
+        var personal3 = new Group
         {
-            Chat = personalChat3,
+            Questionnaire = q3,
+            Type = "personal",
+            Title = "Новиков Сергей",
+            CreatedAt = DateTime.UtcNow.AddDays(-6),
+            IsOnline = true,
+            IsDeleted = false,
+            IsHidden = false
+        };
+        personal3.Members.Add(new GroupMember { Group = personal3, User = lebedeva, Role = true });
+        personal3.Members.Add(new GroupMember { Group = personal3, User = novikov, Role = false });
+        personal3.Messages.Add(new Message
+        {
+            Group = personal3,
             Sender = lebedeva,
             Text = "Привет! Нужен человек по данным.",
             SentAt = DateTime.UtcNow.AddDays(-6).AddMinutes(5)
         });
-        personalChat3.Messages.Add(new Message
+        personal3.Messages.Add(new Message
         {
-            Chat = personalChat3,
+            Group = personal3,
             Sender = novikov,
             Text = "Да, давай созвонимся.",
             SentAt = DateTime.UtcNow.AddDays(-6).AddMinutes(20)
         });
 
-        var chats = new List<Chat>
-        {
-            chat1, chat2, chat3, personalChat1, personalChat2, personalChat3
-        };
-
-        db.Tags.AddRange(tags);
-        db.Users.AddRange(users);
-        db.Projects.AddRange(projects);
-        db.Groups.AddRange(groups);
-        db.Chats.AddRange(chats);
+        db.Groups.AddRange(personal1, personal2, personal3);
         db.SaveChanges();
 
-        chat1.LastMessageId = chat1.Messages.OrderBy(x => x.SentAt).Last().Id;
-        chat2.LastMessageId = chat2.Messages.OrderBy(x => x.SentAt).Last().Id;
-        chat3.LastMessageId = chat3.Messages.OrderBy(x => x.SentAt).Last().Id;
-        personalChat1.LastMessageId = personalChat1.Messages.OrderBy(x => x.SentAt).Last().Id;
-        personalChat2.LastMessageId = personalChat2.Messages.OrderBy(x => x.SentAt).Last().Id;
-        personalChat3.LastMessageId = personalChat3.Messages.OrderBy(x => x.SentAt).Last().Id;
+        personal1.LastMessageId = personal1.Messages.OrderBy(m => m.SentAt).Last().Id;
+        personal2.LastMessageId = personal2.Messages.OrderBy(m => m.SentAt).Last().Id;
+        personal3.LastMessageId = personal3.Messages.OrderBy(m => m.SentAt).Last().Id;
 
+        var r1 = new Response
+        {
+            Questionnaire = q1,
+            Candidate = orlov,
+            Status = "accepted",
+            CreatedAt = DateTime.UtcNow.AddDays(-8),
+            DecidedAt = DateTime.UtcNow.AddDays(-7),
+            PersonalGroup = personal1
+        };
+        var r2 = new Response
+        {
+            Questionnaire = q2,
+            Candidate = morozov,
+            Status = "accepted",
+            CreatedAt = DateTime.UtcNow.AddDays(-7),
+            DecidedAt = DateTime.UtcNow.AddDays(-6),
+            PersonalGroup = personal2
+        };
+        var r3 = new Response
+        {
+            Questionnaire = q3,
+            Candidate = novikov,
+            Status = "accepted",
+            CreatedAt = DateTime.UtcNow.AddDays(-6),
+            DecidedAt = DateTime.UtcNow.AddDays(-5),
+            PersonalGroup = personal3
+        };
+
+        db.Responses.AddRange(r1, r2, r3);
+        db.SaveChanges();
+
+        //  Уведомления 
         db.Notifications.AddRange(
             new Notification
             {
                 User = orlov,
                 Type = true,
-                Payload = "{\"kind\":\"invite\",\"projectId\":1,\"text\":\"Вас пригласили в проект\"}"
+                Payload = "{\"kind\":\"invite\",\"questionnaireId\":1,\"text\":\"Вас пригласили в проект\"}"
             },
             new Notification
             {
                 User = vetrov,
                 Type = false,
-                Payload = "{\"kind\":\"message\",\"chatId\":" + chat1.Id + ",\"text\":\"Новое сообщение\"}"
+                Payload = "{\"kind\":\"message\",\"groupId\":" + group1.Id + ",\"text\":\"Новое сообщение\"}"
             },
             new Notification
             {
                 User = sokolova,
                 Type = true,
-                Payload = "{\"kind\":\"invite\",\"projectId\":2,\"text\":\"Вас пригласили в проект\"}"
+                Payload = "{\"kind\":\"invite\",\"questionnaireId\":2,\"text\":\"Вас пригласили в проект\"}"
             }
         );
-
         db.SaveChanges();
     }
 }
