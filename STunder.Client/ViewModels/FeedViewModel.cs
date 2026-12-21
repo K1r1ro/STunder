@@ -1,35 +1,49 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using STunder.Client.Services;
+using STunder.Shared;
 
 namespace STunder.Client.ViewModels;
 
-// заглушка
+// Тег анкеты для отображения в карточке.
 public sealed record FeedTag(string Name);
 
+// ViewModel экрана «Анкеты»: грузит ленту с GET /api/feed и листает карточки.
+// Отклик/скип пока только листают локально — эндпоинтов на сервере ещё нет.
 public partial class FeedViewModel : ObservableObject
 {
-    private sealed record Card(
-        string Author, string Group, string Title, string Description,
-        string[] Tags, string Deadline, string EventName);
+    private readonly ApiClient _api;
 
-    private readonly List<Card> _cards = new()
-    {
-        new Card(
-            "Замятин Владимир", "РПО 24/1",
-            "Клиент для расписания",
-            "Ищем в команду дизайнера интерфейсов и фронтендера. Дизайн-система уже собрана — осталось сверстать основные экраны.",
-            new[] { "Дизайнер", "Программист" },
-            "20 декабря 2026",
-            "Цифровой прорыв 2026")
-    };
-
+    // Карточки, пришедшие с сервера, и индекс текущей.
+    private IReadOnlyList<FeedCardDto> _cards = new List<FeedCardDto>();
     private int _index;
+
+    public FeedViewModel(ApiClient api)
+    {
+        _api = api;
+        _ = LoadAsync(); // загрузка при создании страницы (внутри все ошибки ловятся)
+    }
 
     public ObservableCollection<FeedTag> Tags { get; } = new();
 
+    // Идёт запрос ленты.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    private bool _isLoading;
+
+    // Текст ошибки загрузки; null — ошибки нет.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasError))]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    private string? _errorMessage;
+
+    public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
+
+    // Есть ли что показывать: true — карточка и боковые зоны видимы.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     private bool _hasCard;
@@ -39,13 +53,56 @@ public partial class FeedViewModel : ObservableObject
     [ObservableProperty] private string _title = string.Empty;
     [ObservableProperty] private string _description = string.Empty;
     [ObservableProperty] private string _deadlineLine = string.Empty;
-    [ObservableProperty] private string _eventLine = string.Empty;
 
-    public bool IsEmpty => !HasCard;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasEvent))]
+    private string _eventLine = string.Empty;
+    public bool HasEvent => !string.IsNullOrWhiteSpace(EventLine);
+    [ObservableProperty] private bool _canGoBack;
 
-    public FeedViewModel() => Load();
+    // Пустое состояние — только когда загрузка завершена без ошибки и карточек нет.
+    public bool IsEmpty => !IsLoading && !HasError && !HasCard;
 
-    private void Load()
+    // Кнопка «Повторить» на экране ошибки.
+    [RelayCommand]
+    private async Task Retry() => await LoadAsync();
+
+    // Загрузка ленты с сервера.
+    private async Task LoadAsync()
+    {
+        IsLoading = true;
+        ErrorMessage = null;
+        CanGoBack = false;
+        try
+        {
+            _cards = await _api.GetFeedAsync();
+            _index = 0;
+            ShowCurrent();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // 401: токен истёк — нужно войти заново.
+            _cards = Array.Empty<FeedCardDto>();
+            _index = 0;
+            ShowCurrent();
+            ErrorMessage = "Сессия истекла. Войдите заново.";
+        }
+        catch (Exception)
+        {
+            // Нет сети, сервер недоступен, 5xx и т.п.
+            _cards = Array.Empty<FeedCardDto>();
+            _index = 0;
+            ShowCurrent();
+            ErrorMessage = "Не удалось загрузить анкеты. Проверьте подключение.";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    // Показывает карточку по _index или включает пустое состояние.
+    private void ShowCurrent()
     {
         if (_index < 0 || _index >= _cards.Count)
         {
@@ -56,12 +113,14 @@ public partial class FeedViewModel : ObservableObject
         }
 
         var c = _cards[_index];
-        AuthorName = c.Author;
-        AuthorGroup = c.Group;
+        AuthorName = c.AuthorName;
+        AuthorGroup = c.AuthorGroup;
         Title = c.Title;
         Description = c.Description;
-        DeadlineLine = $"Срок набора: {c.Deadline}";
-        EventLine = $"Хакатон «{c.EventName}»";
+        DeadlineLine = c.Deadline is { } d
+            ? $"Срок набора: {d:dd.MM.yyyy}"
+            : "Срок набора не указан";
+            EventLine=c.EventName ?? string.Empty;
 
         Tags.Clear();
         foreach (var t in c.Tags)
@@ -74,20 +133,54 @@ public partial class FeedViewModel : ObservableObject
     {
         if (!HasCard) return;
         _index++;
-        Load();
+        CanGoBack = true;
+        ShowCurrent();
     }
 
+    // «Откликнуться». Пока листает вперёд; позже — POST /api/feed/{id}/respond.
     [RelayCommand]
-    private void Respond() => Next();
+    private async Task Respond() => await DecideAsync("like");
 
+    // «Скип». Пока листает вперёд; позже — POST /api/feed/{id}/skip.
     [RelayCommand]
-    private void Skip() => Next();
+    private async Task Skip() => await DecideAsync("skip");
 
+    private async Task DecideAsync(string decision)
+    {
+        if (!HasCard || _index < 0 || _index >= _cards.Count) return;
+
+        var id = _cards[_index].QuestionnaireId;
+        try
+        {
+            await _api.SendFeedDecisionAsync(id, decision);
+            Next();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            CanGoBack = false;
+            HasCard = false;
+            ErrorMessage = "Сессия истекла. Войдите заново.";
+        }
+        catch (Exception)
+        {
+            CanGoBack = false;
+            HasCard = false;
+            ErrorMessage = "Не удалось отправить решение. Проверьте подключение.";
+        }
+    }
+
+    // Вернуться назад на последнюю карточку.
     [RelayCommand]
     private void Back()
     {
-        if (_index <= 0) return;
-        _index--;
-        Load();
+        if (!CanGoBack || _cards.Count == 0) return;
+
+        if (_index >= _cards.Count)
+            _index = _cards.Count - 1;
+        else if (_index > 0)
+            _index--;
+
+        CanGoBack = false;
+        ShowCurrent();
     }
 }

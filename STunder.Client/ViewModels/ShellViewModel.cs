@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,22 +16,31 @@ public enum ShellTab
 
 public partial class ShellViewModel : ObservableObject
 {
-    private readonly FeedViewModel _feed = new();
+    private readonly FeedViewModel _feed;
     private readonly ChatsViewModel _chats = new();
-    private readonly ProfileViewModel _profile = new();
+    private readonly ProfileViewModel _profile;
 
     public ShellViewModel(ApiClient api, TokenStore tokens, UserProfileDto user)
     {
         Api = api;
         Tokens = tokens;
         User = user;
+        Settings = new SettingsViewModel(user);
+        Settings.CloseRequested += () => IsSettingsOpen = false;
+        Settings.LogoutRequested += () => LogoutRequested?.Invoke();
+        _profile = new ProfileViewModel(user);
+        _profile.LogoutRequested += () => LogoutRequested?.Invoke();
+        _profile.SettingsRequested += () => IsSettingsOpen = true;
         SelectedTab = ShellTab.Feed;
+        _feed = new FeedViewModel(api);
         CurrentPage = _feed;
     }
 
     public ApiClient Api { get; }
     public TokenStore Tokens { get; }
     public UserProfileDto User { get; }
+
+    public event Action? LogoutRequested;
 
     public string FullName => string.Join(" ",
         new[] { User.LastName, User.FirstName, User.MiddleName }
@@ -43,6 +53,11 @@ public partial class ShellViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsChatsActive))]
     [NotifyPropertyChangedFor(nameof(IsProfileActive))]
     private ShellTab _selectedTab;
+
+    [ObservableProperty]
+    private bool _isSettingsOpen;
+
+    public SettingsViewModel Settings { get; }
 
     [ObservableProperty]
     private ObservableObject? _currentPage;

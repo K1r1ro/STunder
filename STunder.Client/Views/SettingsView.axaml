@@ -1,0 +1,728 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:STunder.Client.ViewModels"
+             x:Class="STunder.Client.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <UserControl.Resources>
+        <ControlTheme x:Key="SwitchTheme" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="Track" Width="46" Height="26" CornerRadius="13"
+                            Background="#3A3350" VerticalAlignment="Center">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="0:0:0.18" />
+                            </Transitions>
+                        </Border.Transitions>
+                        <Border x:Name="Knob" Width="20" Height="20" CornerRadius="10"
+                                Background="#F3F4F6" Margin="3"
+                                HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <ThicknessTransition Property="Margin" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                                </Transitions>
+                            </Border.Transitions>
+                        </Border>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover /template/ Border#Track">
+                <Setter Property="Background" Value="#4A4363" />
+            </Style>
+            <Style Selector="^:checked /template/ Border#Track">
+                <Setter Property="Background" Value="#7C3AED" />
+            </Style>
+            <Style Selector="^:checked:pointerover /template/ Border#Track">
+                <Setter Property="Background" Value="#8B5CF6" />
+            </Style>
+            <Style Selector="^:checked /template/ Border#Knob">
+                <Setter Property="Margin" Value="23,3,3,3" />
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="#171221" />
+            <Setter Property="BorderBrush" Value="#2A2238" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="6,2" />
+        </Style>
+        <Style Selector="Border.row">
+            <Setter Property="Padding" Value="14,11" />
+            <Setter Property="BorderBrush" Value="#221C30" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+        <Style Selector="TextBlock.sect">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="#8B84A0" />
+            <Setter Property="Margin" Value="4,16,4,6" />
+        </Style>
+        <Style Selector="TextBlock.title">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#F3F4F6" />
+        </Style>
+        <Style Selector="TextBlock.desc">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="#8B84A0" />
+        </Style>
+        <Style Selector="TextBlock.value">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#E5E7EB" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="#8B84A0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="4,8,4,0" />
+        </Style>
+        <Style Selector="Border.pill">
+            <Setter Property="Background" Value="#241A36" />
+            <Setter Property="BorderBrush" Value="#3A2D52" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="9,4" />
+        </Style>
+        <Style Selector="TextBlock.pill">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="#C9C3DA" />
+        </Style>
+        <Style Selector="Border.input">
+            <Setter Property="Background" Value="#1E1830" />
+            <Setter Property="BorderBrush" Value="#3A2D52" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="12,10" />
+        </Style>
+        <Style Selector="Button.setnav">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#9A93AD" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="10,9" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Button.setnav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1E1830" />
+            <Setter Property="Foreground" Value="#E5E7EB" />
+        </Style>
+        <Style Selector="Button.setnav.active">
+            <Setter Property="Background" Value="#241A36" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#6D5DF6" />
+        </Style>
+        <Style Selector="Button.setnav.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#241A36" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.ghost">
+            <Setter Property="Background" Value="#1E1830" />
+            <Setter Property="Foreground" Value="#E5E7EB" />
+            <Setter Property="BorderBrush" Value="#3A2D52" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#2A2140" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.themecard">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="#2A2238" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.themecard.active">
+            <Setter Property="BorderBrush" Value="#6D5DF6" />
+            <Setter Property="Background" Value="#1E1830" />
+        </Style>
+        <Style Selector="Button.pillbtn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#9A93AD" />
+            <Setter Property="BorderBrush" Value="#3A2D52" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style Selector="Button.pillbtn.active">
+            <Setter Property="Background" Value="#241A36" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#6D5DF6" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="#12101A" BorderBrush="#2A2238" BorderThickness="1"
+            CornerRadius="18" Width="960" Height="560"
+            HorizontalAlignment="Center" VerticalAlignment="Center" 
+            ClipToBounds="True">
+        <Grid ColumnDefinitions="250,*">
+
+            <!-- ===== Левая колонка: меню ===== -->
+            <Border Grid.Column="0" Background="#15111F"
+                    BorderBrush="#2A2238" BorderThickness="0,0,1,0" Padding="16,18">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <StackPanel Grid.Row="0" Spacing="14">
+                        <TextBlock Text="Настройки" FontSize="18" FontWeight="Bold" Foreground="White" />
+
+                        <Border Background="#1E1830" CornerRadius="12" Padding="10">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Grid VerticalAlignment="Center">
+                                    <Ellipse Width="36" Height="36">
+                                        <Ellipse.Fill>
+                                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                                <GradientStop Color="#7C3AED" Offset="0" />
+                                                <GradientStop Color="#4F46E5" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                    <TextBlock Text="{Binding Initials}" FontSize="13" FontWeight="Bold"
+                                               Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Grid>
+                                <StackPanel Spacing="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding FullName}" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="White" MaxWidth="140" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding GroupLine}" FontSize="11" Foreground="#9A93AD" />
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <Ellipse Width="6" Height="6" Fill="#34D399" VerticalAlignment="Center" />
+                                        <TextBlock Text="в сети" FontSize="11" Foreground="#34D399" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Spacing="4">
+                            <Button Classes="setnav" Classes.active="{Binding IsProfileSelected}" Command="{Binding ShowProfileCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Path Width="15" Height="15" Stretch="Uniform" Stroke="#B8B0D0" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Data="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
+                                    <TextBlock Text="Профиль" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="setnav" Classes.active="{Binding IsNotificationsSelected}" Command="{Binding ShowNotificationsCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Path Width="15" Height="15" Stretch="Uniform" Fill="#B8B0D0"
+                                        Data="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
+                                    <TextBlock Text="Уведомления" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="setnav" Classes.active="{Binding IsAccountSelected}" Command="{Binding ShowAccountCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Path Width="15" Height="15" Stretch="Uniform" Stroke="#B8B0D0" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Data="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                    <TextBlock Text="Аккаунт и сессия" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="setnav" Classes.active="{Binding IsAppearanceSelected}" Command="{Binding ShowAppearanceCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Path Width="15" Height="15" Stretch="Uniform" Stroke="#B8B0D0" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Data="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+                                    <TextBlock Text="Внешний вид" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="setnav" Classes.active="{Binding IsAboutSelected}" Command="{Binding ShowAboutCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Path Width="15" Height="15" Stretch="Uniform" Stroke="#B8B0D0" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Data="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 16v-4 M12 8h.01" />
+                                    <TextBlock Text="О приложении" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Статус обновлений внизу меню -->
+                    <Border Grid.Row="2" Background="#16241F" CornerRadius="12" Padding="12,10">
+                        <StackPanel Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Ellipse Width="16" Height="16" Fill="#1F3A30" />
+                                <TextBlock Text="Обновления включены" FontSize="11" Foreground="#D1FAE5" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="Версия 0.0.1" FontSize="10" Foreground="#6B8F80" Margin="24,0,0,0" />
+                            <TextBlock Text="Проверить обновления" FontSize="11" Foreground="#A78BFA" Margin="24,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ===== Правая часть: раздел ===== -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="24,20,20,4">
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="{Binding SectionTitle}" FontSize="20" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Text="{Binding SectionSubtitle}" FontSize="12" Foreground="#9A93AD" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top"
+                            Command="{Binding CloseCommand}" ToolTip.Tip="Закрыть">
+                        <Path Width="18" Height="18" Stretch="Uniform" Stroke="#C9C3DA" StrokeThickness="1.8"
+                              StrokeLineCap="Round" Data="M18 6 6 18 M6 6l12 12" />
+                    </Button>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                    <Grid Margin="24,4,24,16">
+
+                        <!-- ===== Профиль ===== -->
+                        <StackPanel IsVisible="{Binding IsProfileSelected}" Spacing="0">
+                            <Grid ColumnDefinitions="*,Auto" Margin="4,14,4,6">
+                                <TextBlock Text="Основные данные" Classes="sect" Margin="0" />
+                                <TextBlock Grid.Column="1" Text="Только чтение" FontSize="11" Foreground="#6F6884" />
+                            </Grid>
+                            <Border Classes="panel">
+                                <StackPanel>
+                                    <Border Classes="row">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="Имя и фамилия" Classes="title" />
+                                            <TextBlock Grid.Column="1" Text="{Binding FullName}" Classes="value" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Classes="row">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="Филиал" Classes="title" />
+                                            <TextBlock Grid.Column="1" Text="{Binding BranchLine}" Classes="value" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Classes="row">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="Группа" Classes="title" />
+                                            <TextBlock Grid.Column="1" Text="{Binding GroupLine}" Classes="value" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Classes="row" BorderThickness="0">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="Роль" Classes="title" />
+                                            <TextBlock Grid.Column="1" Text="Студент" Classes="value" />
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Classes="hint"
+                                       Text="Профиль заполняется на платформе Journal и синхронизируется автоматически." />
+
+                            <TextBlock Text="О себе" Classes="sect" />
+                            <Border Classes="input">
+                                <TextBox Text="{Binding AboutText}" AcceptsReturn="True" TextWrapping="Wrap"
+                                         MinHeight="70" Background="Transparent" BorderThickness="0"
+                                         Foreground="#E5E7EB" FontSize="13" Padding="0" />
+                            </Border>
+
+                            <TextBlock Text="Навыки" Classes="sect" />
+                            <Border Classes="input">
+                                <StackPanel Spacing="10">
+                                    <ItemsControl ItemsSource="{Binding Skills}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:FeedTag">
+                                                <Border Background="#241A36" BorderBrush="#3A2D52"
+                                                        BorderThickness="1" CornerRadius="8" Padding="10,4">
+                                                    <TextBlock Text="{Binding Name}" FontSize="12" Foreground="#C9C3DA" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBox Text="{Binding NewTag}" Watermark="Добавить тег" Width="170"
+                                                 MinHeight="32" FontSize="12" Padding="10,0"
+                                                 VerticalContentAlignment="Center"
+                                                 Background="#171221" Foreground="#E5E7EB"
+                                                 BorderBrush="#3A2D52" CornerRadius="8" />
+                                        <Button Classes="ghost" Padding="10,5" Content="✓"
+                                                Command="{Binding AddTagCommand}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ===== Уведомления ===== -->
+                        <StackPanel IsVisible="{Binding IsNotificationsSelected}" Spacing="0">
+                            <Grid ColumnDefinitions="*,Auto" Margin="4,14,4,6">
+                                <TextBlock Text="Уведомления" Classes="sect" Margin="0" />
+                                <TextBlock Grid.Column="1" Text="{Binding NotificationsSummary}"
+                                           FontSize="11" Foreground="#8B84A0" />
+                            </Grid>
+                            <Border Classes="panel">
+                                <StackPanel>
+                                    <Border Classes="row">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="#2A2140" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="#FBBF24" StrokeThickness="1.6"
+                                                      StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      Data="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="Новый лайк" Classes="title" />
+                                                <TextBlock Text="Кто-то откликнулся на вашу анкету" Classes="desc" />
+                                            </StackPanel>
+                                            <ToggleButton Grid.Column="2" Theme="{StaticResource SwitchTheme}" IsChecked="{Binding NewLike}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Classes="row">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="#1E2A24" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="#34D399" StrokeThickness="1.6"
+                                                      StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      Data="M20 6 9 17l-5-5" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="Важный лайк" Classes="title" />
+                                                <TextBlock Text="Взаимный отклик — чат создан автоматически" Classes="desc" />
+                                            </StackPanel>
+                                            <ToggleButton Grid.Column="2" Theme="{StaticResource SwitchTheme}" IsChecked="{Binding ImportantLike}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Classes="row">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="#2A2140" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="#A78BFA" StrokeThickness="1.6"
+                                                      StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      Data="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="Новые сообщения" Classes="title" />
+                                                <TextBlock Text="Когда вам написали в приложении" Classes="desc" />
+                                            </StackPanel>
+                                            <ToggleButton Grid.Column="2" Theme="{StaticResource SwitchTheme}" IsChecked="{Binding NewMessages}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Classes="row" BorderThickness="0">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="#1A2433" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Fill="#A78BFA"
+                                                    Data="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="Системные" Classes="title" />
+                                                <TextBlock Text="Обслуживание, обновления и безопасность" Classes="desc" />
+                                            </StackPanel>
+                                            <ToggleButton Grid.Column="2" Theme="{StaticResource SwitchTheme}" IsChecked="{Binding SystemNotifications}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="Внимание" Classes="sect" />
+                            <Border Classes="panel">
+                                <StackPanel>
+                                    <Border Classes="row">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="#2A2140" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Fill="#A78BFA"
+                                                    Data="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="Уведомления о приложении" Classes="title" />
+                                                <TextBlock Text="Доставка в приложении — не более 5 в секунду" Classes="desc" />
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Classes="pill" VerticalAlignment="Center">
+                                                <TextBlock Text="Всегда включено" Classes="pill" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                    <Border Classes="row" BorderThickness="0">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="#1E1830" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="#8B84A0" StrokeThickness="1.6"
+                                                      StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      Data="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="Системные уведомления ОС" Classes="title" />
+                                                <TextBlock Text="Показы в центре уведомлений после MVP" Classes="desc" />
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Classes="pill" VerticalAlignment="Center">
+                                                <TextBlock Text="Вне MVP" Classes="pill" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ===== Аккаунт и сессия ===== -->
+                        <StackPanel IsVisible="{Binding IsAccountSelected}" Spacing="0">
+                            <TextBlock Text="Учётная запись" Classes="sect" />
+                            <Border Classes="panel">
+                                <StackPanel>
+                                    <Border Classes="row">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="Логин Journal" Classes="title" />
+                                            <TextBlock Grid.Column="1" Text="{Binding JournalIdLine}" Classes="value" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Classes="row" BorderThickness="0">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="Группа" Classes="title" />
+                                            <TextBlock Grid.Column="1" Text="{Binding GroupLine}" Classes="value" />
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Classes="hint"
+                                       Text="Логин и пароль задаются администратором колледжа — изменить их в приложении нельзя." />
+
+                            <Grid ColumnDefinitions="*,Auto" Margin="4,16,4,6">
+                                <TextBlock Text="Активные сессии" Classes="sect" Margin="0" />
+                                <TextBlock Grid.Column="1" Text="1 устройство" FontSize="11" Foreground="#8B84A0" />
+                            </Grid>
+                            <Border Classes="panel">
+                                <StackPanel>
+                                    <Border Classes="row">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="#2A2140" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="#A78BFA" StrokeThickness="1.6"
+                                                      StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      Data="M2 4h20v12H2z M8 20h8 M12 16v4" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="Windows 11" Classes="title" />
+                                                <TextBlock Text="Сейчас · Это устройство" Classes="desc" />
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Classes="pill" VerticalAlignment="Center">
+                                                <TextBlock Text="Текущая сессия" Classes="pill" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                    <Border Classes="row" BorderThickness="0">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="#1E1830" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="#8B84A0" StrokeThickness="1.6"
+                                                      StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      Data="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M12 18h.01" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="Другие устройства" Classes="title" />
+                                                <TextBlock Text="Список сессий — вне MVP" Classes="desc" />
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Classes="pill" VerticalAlignment="Center">
+                                                <TextBlock Text="Вне MVP" Classes="pill" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ===== Внешний вид ===== -->
+                        <StackPanel IsVisible="{Binding IsAppearanceSelected}" Spacing="0">
+                            <TextBlock Text="Тема" Classes="sect" />
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                                <Button Grid.Column="0" Classes="themecard" Classes.active="{Binding IsDarkTheme}"
+                                        Command="{Binding SetDarkThemeCommand}">
+                                    <StackPanel Spacing="8">
+                                        <Border Height="48" CornerRadius="8" Background="#1A1528" Padding="8">
+                                            <StackPanel Spacing="5">
+                                                <Border Height="4" Width="46" CornerRadius="2" Background="#3A2D52" HorizontalAlignment="Left" />
+                                                <Border Height="4" Width="30" CornerRadius="2" Background="#7C3AED" HorizontalAlignment="Left" />
+                                            </StackPanel>
+                                        </Border>
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Ellipse Width="12" Height="12" Fill="#7C3AED" VerticalAlignment="Center" />
+                                            <TextBlock Text="Тёмная" FontSize="12" Foreground="#E5E7EB" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="1" Classes="themecard" Classes.active="{Binding IsLightTheme}"
+                                        Command="{Binding SetLightThemeCommand}">
+                                    <StackPanel Spacing="8">
+                                        <Border Height="48" CornerRadius="8" Background="#F3F4F6" Padding="8">
+                                            <StackPanel Spacing="5">
+                                                <Border Height="4" Width="46" CornerRadius="2" Background="#D1D5DB" HorizontalAlignment="Left" />
+                                                <Border Height="4" Width="30" CornerRadius="2" Background="#7C3AED" HorizontalAlignment="Left" />
+                                            </StackPanel>
+                                        </Border>
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Ellipse Width="12" Height="12" Fill="#E5E7EB" VerticalAlignment="Center" />
+                                            <TextBlock Text="Светлая" FontSize="12" Foreground="#E5E7EB" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="2" Classes="themecard" Classes.active="{Binding IsSystemTheme}"
+                                        Command="{Binding SetSystemThemeCommand}">
+                                    <StackPanel Spacing="8">
+                                        <Border Height="48" CornerRadius="8" Padding="8">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                                    <GradientStop Color="#1A1528" Offset="0.5" />
+                                                    <GradientStop Color="#F3F4F6" Offset="0.5" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <Border Height="4" Width="30" CornerRadius="2" Background="#7C3AED"
+                                                    HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Ellipse Width="12" Height="12" Fill="#8B84A0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Системная" FontSize="12" Foreground="#E5E7EB" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <TextBlock Classes="hint" Text="Тема применяется ко всему интерфейсу сразу." />
+
+                            <TextBlock Text="Интерфейс" Classes="sect" />
+                            <Border Classes="panel">
+                                <StackPanel>
+                                    <Border Classes="row">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="Масштаб интерфейса" Classes="title" />
+                                                <TextBlock Text="Плотность элементов" Classes="desc" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <Button Classes="pillbtn" Classes.active="{Binding IsCompactScale}" Content="Компактный" Command="{Binding SetCompactScaleCommand}" />
+                                                <Button Classes="pillbtn" Classes.active="{Binding IsMediumScale}" Content="Обычный" Command="{Binding SetMediumScaleCommand}" />
+                                                <Button Classes="pillbtn" Classes.active="{Binding IsLargeScale}" Content="Крупный" Command="{Binding SetLargeScaleCommand}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <Border Classes="row">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="Уменьшить анимации" Classes="title" />
+                                                <TextBlock Text="Отключить плавные переходы" Classes="desc" />
+                                            </StackPanel>
+                                            <ToggleButton Grid.Column="1" Theme="{StaticResource SwitchTheme}" IsChecked="{Binding ReduceAnimations}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Classes="row" BorderThickness="0">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="Показывать подсказки" Classes="title" />
+                                                <TextBlock Text="Советы при первом запуске" Classes="desc" />
+                                            </StackPanel>
+                                            <ToggleButton Grid.Column="1" Theme="{StaticResource SwitchTheme}" IsChecked="{Binding ShowTooltips}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="Язык" Classes="sect" />
+                            <Border Classes="panel">
+                                <Border Classes="row" BorderThickness="0">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="Язык интерфейса" Classes="title" />
+                                            <TextBlock Text="Вне MVP" Classes="desc" />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center">
+                                            <TextBlock Text="Русский" Classes="pill" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ===== О приложении ===== -->
+                        <StackPanel IsVisible="{Binding IsAboutSelected}" Spacing="0">
+                            <Border Classes="panel" Padding="16" Margin="0,14,0,0">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                    <Border Width="52" Height="52" CornerRadius="14" VerticalAlignment="Center">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                                <GradientStop Color="#8B5CF6" Offset="0" />
+                                                <GradientStop Color="#4F46E5" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <TextBlock Text="S" FontSize="24" FontWeight="Bold" Foreground="White"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="STunder" FontSize="16" FontWeight="Bold" Foreground="White" />
+                                        <TextBlock Text="Версия 0.0.1" Classes="desc" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center">
+                                        <TextBlock Text="Авто обновление включено" FontSize="11" Foreground="#8B84A0"
+                                                   HorizontalAlignment="Right" />
+                                        <Button Classes="ghost" Command="{Binding CheckUpdatesCommand}">
+                                            <TextBlock Text="→ Проверить обновления" FontSize="12" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="✓ Все последние версии — проверено сегодня"
+                                       FontSize="11" Foreground="#34D399" Margin="4,8,0,0" />
+
+                            <TextBlock Text="Поддержка и документы" Classes="sect" />
+                            <Border Classes="panel">
+                                <StackPanel>
+                                    <Border Classes="row">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="Поддержка" Classes="title" />
+                                                <TextBlock Text="Напишите в поддержку STunder" Classes="desc" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="→" Foreground="#8B84A0" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Classes="row">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="Политика конфиденциальности" Classes="title" />
+                                                <TextBlock Text="Как мы обрабатываем и храним данные" Classes="desc" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="→" Foreground="#8B84A0" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Classes="row" BorderThickness="0">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="Пользовательское соглашение" Classes="title" />
+                                                <TextBlock Text="Правила использования платформы" Classes="desc" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="→" Foreground="#8B84A0" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="Что нового" Classes="sect" />
+                            <Border Classes="panel">
+                                <Border Classes="row" BorderThickness="0">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <Border Classes="pill" VerticalAlignment="Center">
+                                            <TextBlock Text="0.0.1" Classes="pill" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="2">
+                                            <TextBlock Text="Кроссплатформенное приложение" Classes="title" />
+                                            <TextBlock Text="Улучшена стабильность и скорость работы" Classes="desc" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="21 декабря 2026" Classes="desc" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </Border>
+                            <TextBlock Text="© 2026 STunder — Студенческая платформа"
+                                       FontSize="11" Foreground="#6F6884" HorizontalAlignment="Center" Margin="0,18,0,0" />
+                        </StackPanel>
+
+                    </Grid>
+                </ScrollViewer>
+
+                <!-- Нижняя панель -->
+                <Border Grid.Row="2" BorderBrush="#2A2238" BorderThickness="0,1,0,0" Padding="24,14">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Button Grid.Column="0" Classes="ghost" Content="← Выйти из аккаунта"
+                                Command="{Binding LogoutCommand}"
+                                IsVisible="{Binding !IsNotificationsSelected}" />
+                        <Button Grid.Column="2" Classes="primary" Content="✓ Готово" Padding="22,9"
+                                Command="{Binding CloseCommand}" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>
