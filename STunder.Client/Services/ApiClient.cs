@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.IO;
 using System.Net;
@@ -83,6 +84,53 @@ public partial class ApiClient
 
         return profile ?? throw new HttpRequestException("Сервер вернул пустой ответ");
     }
+
+    private HttpRequestMessage CreateAuthorizedRequest(HttpMethod method, string url) //Загатовка запроса 
+    {
+    var request = new HttpRequestMessage(method, url);
+
+    if (!string.IsNullOrWhiteSpace(_tokens?.Token)) //проверка токена есть ли он и не пойтой 
+    {
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", _tokens.Token); // Загаловок 
+    }
+
+    return request; // возврашает готовый запрос 
+    }
+
+
+    // GET /api/feed — карточки ленты для текущего пользователя.
+    public async Task<IReadOnlyList<FeedCardDto>> GetFeedAsync(CancellationToken ct = default)
+    {
+        using var request = CreateAuthorizedRequest(HttpMethod.Get, "api/feed");  // собираем гет запрос 
+        using var response = await _http.SendAsync(request, ct); // отпровляем 
+
+        if (response.StatusCode == HttpStatusCode.Unauthorized) // 401 токен просрочен ли невалиден 
+        {
+            throw new UnauthorizedAccessException("Сессия истекла, войдите заново");
+        }
+
+        response.EnsureSuccessStatusCode();// если статус не 2xx кинет иисключение 
+
+        var cards = await response.Content.ReadFromJsonAsync<List<FeedCardDto>>(ct); // читаем тело ответа как json и превращаем в <List<FeedCardDto>>
+
+        return cards ?? new List<FeedCardDto>(); // если сервер вернул null отдаем пустйо список 
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private static string ReadServerUrl() // чтение адреса 
     {
