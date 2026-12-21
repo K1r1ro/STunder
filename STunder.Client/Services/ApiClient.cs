@@ -27,7 +27,7 @@ public partial class ApiClient
 
         _http = new HttpClient
         {
-            BaseAddress = new Uri(ServerUrl), // юазовый адрес сервера 
+            BaseAddress = new Uri(ServerUrl), // базовый адрес сервера 
             Timeout = TimeSpan.FromSeconds(60) //максимум, сколько ждём ответ.
         };
     }
