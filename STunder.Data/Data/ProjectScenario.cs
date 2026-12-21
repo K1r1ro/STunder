@@ -11,7 +11,6 @@ public static class QuestionnaireScenario
         string title,
         string description,
         DateTime? deadline,
-        int teamNeeded,
         IEnumerable<int> tagIds,
         string? status = null,
         string? eventName = null)
@@ -22,7 +21,7 @@ public static class QuestionnaireScenario
         if (tags.Count != ids.Count)
             throw new InvalidOperationException("Не все теги найдены.");
 
-        return CreateQuestionnaireWithTags(db, ownerId, title, description, deadline, teamNeeded, tags, status, eventName);
+        return CreateQuestionnaireWithTags(db, ownerId, title, description, deadline, tags, status, eventName);
     }
 
     public static Questionnaire CreateQuestionnaireByTagNames(
@@ -31,13 +30,12 @@ public static class QuestionnaireScenario
         string title,
         string description,
         DateTime? deadline,
-        int teamNeeded,
         IEnumerable<string> tagNames,
         string? status = null,
         string? eventName = null)
     {
         var tags = GetOrCreateTags(db, tagNames);
-        return CreateQuestionnaireWithTags(db, ownerId, title, description, deadline, teamNeeded, tags, status, eventName);
+        return CreateQuestionnaireWithTags(db, ownerId, title, description, deadline, tags, status, eventName);
     }
 
     public static List<Tag> GetOrCreateTags(AppDbContext db, IEnumerable<string> names)
@@ -86,7 +84,6 @@ public static class QuestionnaireScenario
         string title,
         string description,
         DateTime? deadline,
-        int teamNeeded,
         IEnumerable<Tag> tags,
         string? status = null,
         string? eventName = null)
@@ -106,8 +103,6 @@ public static class QuestionnaireScenario
             Title = title,
             Description = description,
             Status = status ?? "open",
-            TeamNeeded = teamNeeded,
-            TeamFilled = 1, // владелец
             Deadline = deadline,
             CreatedAt = DateTime.UtcNow
         };
@@ -219,10 +214,9 @@ public static class QuestionnaireScenario
         response.PersonalGroup = personal;
         response.GroupId = personal.Id;
 
-        // 3. team_filled
-        response.Questionnaire.TeamFilled++;
 
         db.SaveChanges();
+
         return response;
     }
 
@@ -281,7 +275,6 @@ public static class QuestionnaireScenario
             title,
             "Демо-сценарий: владелец создал анкету, второй пользователь откликнулся, отклик приняли.",
             new DateTime(2027, 6, 1),
-            2,
             new[] { "C#", "MySQL" },
             "open",
             "Демо-хакатон");

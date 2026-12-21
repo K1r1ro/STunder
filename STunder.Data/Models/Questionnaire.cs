@@ -9,8 +9,6 @@ public class Questionnaire
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
     public string Status { get; set; } = "open"; // open / closed
-    public int TeamNeeded { get; set; }
-    public int TeamFilled { get; set; }
     public DateTime? Deadline { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

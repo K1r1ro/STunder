@@ -212,8 +212,6 @@ public static class DbSeeder
             Title = "Платформа для студенческих проектов",
             Description = "Сервис, где студенты находят команду и проекты.",
             Status = "open",
-            TeamNeeded = 3,
-            TeamFilled = 1,
             Deadline = new DateTime(2027, 3, 1),
             CreatedAt = DateTime.UtcNow.AddDays(-20)
         };
@@ -228,8 +226,6 @@ public static class DbSeeder
             Title = "Мобильный помощник студента",
             Description = "Приложение с расписанием, дедлайнами и заметками.",
             Status = "open",
-            TeamNeeded = 2,
-            TeamFilled = 1,
             Deadline = new DateTime(2027, 4, 15),
             CreatedAt = DateTime.UtcNow.AddDays(-15)
         };
@@ -244,8 +240,6 @@ public static class DbSeeder
             Title = "Аналитика учебных данных",
             Description = "Дашборд по успеваемости и посещаемости.",
             Status = "open",
-            TeamNeeded = 2,
-            TeamFilled = 1,
             Deadline = new DateTime(2027, 5, 20),
             CreatedAt = DateTime.UtcNow.AddDays(-10)
         };

@@ -79,8 +79,6 @@ public class AppDbContext : DbContext
             entity.Property(x => x.Title).HasColumnName("title").HasMaxLength(80).IsRequired();
             entity.Property(x => x.Description).HasColumnName("description").HasMaxLength(2000);
             entity.Property(x => x.Status).HasColumnName("status").HasMaxLength(16).IsRequired();
-            entity.Property(x => x.TeamNeeded).HasColumnName("team_needed");
-            entity.Property(x => x.TeamFilled).HasColumnName("team_filled");
             entity.Property(x => x.Deadline).HasColumnName("deadline").HasColumnType("date");
             entity.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("datetime(6)");
 

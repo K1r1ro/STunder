@@ -150,8 +150,6 @@ namespace STunder.Data.Migrations
                     title = table.Column<string>(type: "varchar(80)", maxLength: 80, nullable: false),
                     description = table.Column<string>(type: "varchar(2000)", maxLength: 2000, nullable: true),
                     status = table.Column<string>(type: "varchar(16)", maxLength: 16, nullable: false),
-                    team_needed = table.Column<int>(type: "int", nullable: false),
-                    team_filled = table.Column<int>(type: "int", nullable: false),
                     deadline = table.Column<DateTime>(type: "date", nullable: true),
                     created_at = table.Column<DateTime>(type: "datetime(6)", nullable: false)
                 },

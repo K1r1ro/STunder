@@ -195,14 +195,6 @@ namespace STunder.Data.Migrations
                         .HasColumnType("varchar(16)")
                         .HasColumnName("status");
 
-                    b.Property<int>("TeamFilled")
-                        .HasColumnType("int")
-                        .HasColumnName("team_filled");
-
-                    b.Property<int>("TeamNeeded")
-                        .HasColumnType("int")
-                        .HasColumnName("team_needed");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(80)
