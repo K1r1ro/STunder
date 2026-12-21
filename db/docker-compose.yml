@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: stunder-db-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: stunder
+      MYSQL_USER: stunder
+      MYSQL_PASSWORD: stunder
+    ports:
+      - "3308:3306"
+    volumes:
+      - stunder_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ustunder -pstunder --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  stunder_db_data:
