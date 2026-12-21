@@ -1,10 +1,85 @@
+using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
+using STunder.Data.Data;
+using STunder.Data.Models;
+using STunder.Shared;
+
 namespace STunder.Server.Endpoints;
 
 internal static class FeedEndpoints
 {
     public static IEndpointRouteBuilder MapFeedEndpoints(this IEndpointRouteBuilder app)
     {
-        // GET /api/feed, POST /api/feed/responses
+        app.MapGet("/api/feed", async (ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
+        {
+            var user = await GetCurrentUserAsync(principal, db, ct); 
+            if (user is null)
+                return Results.Unauthorized();
+
+            var myTagIds = await db.UserTags // какие теги у какого пользователя
+                .Where(ut => ut.UserId == user.Id)
+                .Select(ut => ut.TagId)
+                .ToListAsync(ct);
+
+            var today = DateTime.Today; // сегодняшняя дата 
+            var now = DateTime.UtcNow; //  текущее время по Utc
+
+            var query = db.Questionnaires
+                .AsNoTracking() // чтение для ответа не отлеживая изменения 
+                .Include(q => q.Owner) //подтянуть автора анкеты 
+                .Include(q => q.QuestionnaireTags).ThenInclude(qt => qt.Tag) // подтянуть теги анкеты вместе с их названиями 
+                // фильтры
+                .Where(q => q.Status == "open") // только открытые 
+                .Where(q => q.OwnerId != user.Id) // не свои 
+                .Where(q => q.Deadline == null || q.Deadline >= today) //срок анкеты не истек
+                .Where(q => !db.Responses.Any(r => r.QuestionnaireId == q.Id && r.CandidateId == user.Id)); // по этой анкете нет действий (лайк/пропуск)
+            
+            if (myTagIds.Count > 0)
+            {
+                query = query.Where(q => q.QuestionnaireTags.Any(qt => myTagIds.Contains(qt.TagId)));
+            }
+
+            var questionnaires = await query.ToListAsync(ct);
+
+
+
+
+            var cards = questionnaires// оценка и сортировака 
+                .Select(q =>
+                {
+                    var tagIds = q.QuestionnaireTags.Select(qt => qt.TagId).ToList();// id тегов анкеты
+                    var common = tagIds.Count(id => myTagIds.Contains(id));//сколько из них есть у меня 
+                    var p = tagIds.Count == 0 ? 0 : (double)common / tagIds.Count;//p — общие / всего у анкеты // защита от деления на ноль
+                    var days = Math.Max(0, (now - q.CreatedAt).TotalDays);//сколько дней прошло с создания // проверка на будушее вроме 
+                    var f = Math.Max(0, 1 - days / 30.0);//свежесть  //  не ниже нуля.
+                    var score = 100 * (0.70 * p + 0.20 * f);// Итог S
+                    return (Questionnaire: q, Score: score); // Возвращаем кортеж (анкета, оценка)
+                })
+                .OrderByDescending(x => x.Score) // по оценке от большего к меньшему 
+                .ThenByDescending(x => x.Questionnaire.CreatedAt) // при равной оценке более новые выше 
+                .Select(x => new FeedCardDto( // Собираем FeedCardDto из анкеты
+                    QuestionnaireId: x.Questionnaire.Id,
+                    AuthorName: $"{x.Questionnaire.Owner.LastName} {x.Questionnaire.Owner.FirstName}".Trim(),
+                    AuthorGroup: x.Questionnaire.Owner.Group,
+                    Title: x.Questionnaire.Title,
+                    Description: x.Questionnaire.Description ?? "",
+                    Tags: x.Questionnaire.QuestionnaireTags.Select(qt => qt.Tag.NameTag).ToList(),
+                    Deadline: x.Questionnaire.Deadline is { } d ? DateOnly.FromDateTime(d) : null))
+                .ToList();
+
+            return Results.Ok(cards);
+        }).RequireAuthorization();
+
         return app;
+    }
+
+    private static async Task<User?> GetCurrentUserAsync(
+        ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)
+    {
+        var journalId = long.TryParse(principal.FindFirstValue("sub"), out var id) ? id : 0;//акрытие эндпоинта и вспомогательный метод
+
+        return await db.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.UserJournalId == journalId, ct);
     }
 }

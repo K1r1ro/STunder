@@ -1,4 +1,14 @@
 namespace STunder.Shared;
 
-// Черновая карточка ленты. Поля уточняются вместе с matching.md.
-public sealed record FeedCardDto(int Id, string TitleProject);
+// Карточка ленты — один элемент ответа GET /api/feed.
+public sealed record FeedCardDto(
+    int QuestionnaireId,
+    string AuthorName,
+    string AuthorGroup,
+    string Title,
+    string Description,
+    IReadOnlyList<string> Tags,
+    DateOnly? Deadline);
+
+
+public sealed record FeedDecisionRequest(string Decision);
