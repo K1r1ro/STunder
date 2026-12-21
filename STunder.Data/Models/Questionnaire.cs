@@ -10,6 +10,7 @@ public class Questionnaire
     public string? Description { get; set; }
     public string Status { get; set; } = "open"; // open / closed
     public DateTime? Deadline { get; set; }
+    public string? EventName { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public List<QuestionnaireTag> QuestionnaireTags { get; set; } = new();

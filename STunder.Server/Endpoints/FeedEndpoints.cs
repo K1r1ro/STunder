@@ -39,6 +39,12 @@ internal static class FeedEndpoints
                 query = query.Where(q => q.QuestionnaireTags.Any(qt => myTagIds.Contains(qt.TagId)));
             }
 
+            // Только анкеты из своего филиала (если филиал известен).
+            if (!string.IsNullOrWhiteSpace(user.Branch))
+            {
+                query = query.Where(q => q.Owner.Branch == user.Branch);
+            }
+
             var questionnaires = await query.ToListAsync(ct);
 
 
@@ -64,7 +70,8 @@ internal static class FeedEndpoints
                     Title: x.Questionnaire.Title,
                     Description: x.Questionnaire.Description ?? "",
                     Tags: x.Questionnaire.QuestionnaireTags.Select(qt => qt.Tag.NameTag).ToList(),
-                    Deadline: x.Questionnaire.Deadline is { } d ? DateOnly.FromDateTime(d) : null))
+                    Deadline: x.Questionnaire.Deadline is { } d ? DateOnly.FromDateTime(d) : null,
+                    EventName: x.Questionnaire.EventName))
                 .ToList();
 
             return Results.Ok(cards);
@@ -87,9 +94,13 @@ internal static class FeedEndpoints
 
             var questionnaire = await db.Questionnaires
                 .AsNoTracking()
+                .Include(q => q.Owner)
                 .FirstOrDefaultAsync(q => q.Id == questionnaireId, ct);
 
             if (questionnaire is null)
+                return Results.NotFound();
+
+            if (!string.IsNullOrWhiteSpace(user.Branch) && questionnaire.Owner.Branch != user.Branch)
                 return Results.NotFound();
 
             if (questionnaire.OwnerId == user.Id)

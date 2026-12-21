@@ -47,7 +47,7 @@ public static class DbSeeder
             BirthDate = new DateTime(2004, 5, 12),
             Age = 22,
             Gender = 1,
-            Branch = "Москва",
+            Branch = "chit_coll",
             Description = "Backend-разработчик"
         };
         var sokolova = new User
@@ -63,7 +63,7 @@ public static class DbSeeder
             BirthDate = new DateTime(2004, 8, 23),
             Age = 22,
             Gender = 0,
-            Branch = "Москва",
+            Branch = "chit_coll",
             Description = "UI/UX и фронтенд"
         };
         var orlov = new User
@@ -79,7 +79,7 @@ public static class DbSeeder
             BirthDate = new DateTime(2003, 11, 2),
             Age = 23,
             Gender = 1,
-            Branch = "Москва",
+            Branch = "chit_coll",
             Description = "Люблю C# и Python"
         };
         var lebedeva = new User
@@ -95,7 +95,7 @@ public static class DbSeeder
             BirthDate = new DateTime(2004, 2, 17),
             Age = 21,
             Gender = 0,
-            Branch = "Москва",
+            Branch = "chit_coll",
             Description = "Дизайнер"
         };
         var gromova = new User
@@ -111,7 +111,7 @@ public static class DbSeeder
             BirthDate = new DateTime(1985, 6, 30),
             Age = 41,
             Gender = 0,
-            Branch = "Москва",
+            Branch = "chit_coll",
             Description = "Преподаватель backend"
         };
         var morozov = new User
@@ -127,7 +127,7 @@ public static class DbSeeder
             BirthDate = new DateTime(2005, 9, 14),
             Age = 21,
             Gender = 1,
-            Branch = "Москва",
+            Branch = "chit_coll",
             Description = "Фронтенд и дизайн"
         };
         var belova = new User
@@ -143,7 +143,7 @@ public static class DbSeeder
             BirthDate = new DateTime(2005, 12, 5),
             Age = 21,
             Gender = 0,
-            Branch = "Москва",
+            Branch = "chit_coll",
             Description = "Тестирование и аналитика"
         };
         var novikov = new User
@@ -159,7 +159,7 @@ public static class DbSeeder
             BirthDate = new DateTime(2003, 3, 21),
             Age = 23,
             Gender = 1,
-            Branch = "Москва",
+            Branch = "chit_coll",
             Description = "Python и инфраструктура"
         };
 
