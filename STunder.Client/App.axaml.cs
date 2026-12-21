@@ -35,6 +35,14 @@ public partial class App : Application
     private static void ShowShell(MainWindow window, ApiClient api, TokenStore tokens, UserProfileDto user)
     {
         var shellVm = new ShellViewModel(api, tokens, user);
+
+        shellVm.LogoutRequested += () =>
+        {
+            tokens.Clear();
+            var loginVm = new LoginViewModel(api, tokens);
+            loginVm.LoggedIn += result => ShowShell(window, api, tokens, result.User);
+            window.Root.Content = new LoginView {DataContext = loginVm};
+        };
         window.Root.Content = new ShellView {DataContext = shellVm};
     }
 }

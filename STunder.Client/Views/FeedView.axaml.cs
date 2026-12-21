@@ -5,6 +5,7 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media.Transformation;
 using STunder.Client.ViewModels;
 
@@ -27,7 +28,24 @@ public partial class FeedView : UserControl
         }
     };
 
+    private static readonly Transitions EnterTransitions = new()
+    {
+        new TransformOperationsTransition
+        {
+            Property = Visual.RenderTransformProperty,
+            Duration = TimeSpan.FromMilliseconds(240),
+            Easing = new CubicEaseOut()
+        },
+        new DoubleTransition
+        {
+            Property = Visual.OpacityProperty,
+            Duration = TimeSpan.FromMilliseconds(240)
+        }
+    };
+
     private bool _animating;
+
+    private int _lastFlyDirection = 1;
 
     public FeedView()
     {
@@ -85,18 +103,71 @@ public partial class FeedView : UserControl
 
         // мгновенный сброс без анимации
         Card.Transitions = null;
-        Card.ClearValue(Visual.RenderTransformProperty);
-        Card.ClearValue(Visual.OpacityProperty);
+        Card.RenderTransform = TransformOperations.Parse("translate(0px, 0px)");
+        Card.Opacity = 0;
 
         // подмена карточки в том же кадре — без промежуточного мелькания
         if (toRight)
-            vm.RespondCommand.Execute(null);
+            await vm.RespondCommand.ExecuteAsync(null);
         else
-            vm.SkipCommand.Execute(null);
+            await vm.SkipCommand.ExecuteAsync(null);
 
-        // возвращаем плавные переходы из стиля Border#Card (для наклона)
-        Card.ClearValue(Animatable.TransitionsProperty);
+        if (vm.HasCard)
+            await PlayEnterAsync(fromX: 0, fromY: 18, fromAngle: 0);
 
+        ResetCardVisuals();
         _animating = false;
+    }
+
+    private async void OnBackClick(object? sender, RoutedEventArgs e)
+    {
+        var vm = Vm;
+        if (_animating || vm is null || !vm.CanGoBack) return;
+        _animating = true;
+
+        Card.Classes.Remove("tilt-left");
+        Card.Classes.Remove("tilt-right");
+
+        // Прячем текущую карточку перед подменой на предыдущую.
+        Card.Transitions = null;
+        Card.RenderTransform = TransformOperations.Parse("translate(0px, 0px)");
+        Card.Opacity = 0;
+
+        vm.BackCommand.Execute(null);
+
+        // Старая карточка возвращается с той стороны, куда она улетела.
+        if (vm.HasCard)
+            await PlayEnterAsync(
+                fromX: _lastFlyDirection * 90,
+                fromY: 0,
+                fromAngle: _lastFlyDirection * 8);
+
+        ResetCardVisuals();
+        _animating = false;
+    }
+
+    // Мини-анимация появления карточки: из стартового сдвига/наклона в центр.
+    private async Task PlayEnterAsync(int fromX, int fromY, int fromAngle)
+    {
+        Card.Transitions = null;
+        Card.RenderTransform = TransformOperations.Parse(
+            $"translate({fromX}px, {fromY}px) rotate({fromAngle}deg) scale(0.96)");
+        Card.Opacity = 0;
+
+        await Task.Delay(16); // даём кадру зафиксировать стартовое состояние
+
+        Card.Transitions = EnterTransitions;
+        Card.RenderTransform = TransformOperations.Parse("translate(0px, 0px) rotate(0deg) scale(1)");
+        Card.Opacity = 1;
+
+        await Task.Delay(260);
+    }
+
+    private void ResetCardVisuals()
+    {
+        Card.Transitions = null;
+        Card.ClearValue(Visual.RenderTransformProperty);
+        Card.ClearValue(Visual.OpacityProperty);
+        Card.ClearValue(Animatable.TransitionsProperty);
     }
 }
