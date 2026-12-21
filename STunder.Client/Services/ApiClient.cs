@@ -118,11 +118,29 @@ public partial class ApiClient
     }
 
 
+// POST /api/feed/{id}/decision — "like" или "skip".
+public async Task SendFeedDecisionAsync(int questionnaireId, string decision, CancellationToken ct = default)
+{
+    using var request = CreateAuthorizedRequest(
+        HttpMethod.Post, $"api/feed/{questionnaireId}/decision");
 
+    request.Content = JsonContent.Create(new FeedDecisionRequest(decision));
 
+    using var response = await _http.SendAsync(request, ct);
 
+    if (response.StatusCode == HttpStatusCode.Unauthorized)
+    {
+        throw new UnauthorizedAccessException("Сессия истекла, войдите заново");
+    }
 
+    if (response.StatusCode == HttpStatusCode.BadRequest)
+    {
+        var body = await response.Content.ReadAsStringAsync(ct);
+        throw new HttpRequestException($"Сервер отклонил действие: {body}");
+    }
 
+    response.EnsureSuccessStatusCode();
+}
 
 
 
