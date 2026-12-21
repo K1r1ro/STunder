@@ -182,6 +182,11 @@ namespace STunder.Data.Migrations
                         .HasColumnType("varchar(2000)")
                         .HasColumnName("description");
 
+                    b.Property<string>("EventName")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("event_name");
+
                     b.Property<int>("OwnerId")
                         .HasColumnType("int")
                         .HasColumnName("owner_id");

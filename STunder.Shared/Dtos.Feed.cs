@@ -8,7 +8,8 @@ public sealed record FeedCardDto(
     string Title,
     string Description,
     IReadOnlyList<string> Tags,
-    DateOnly? Deadline);
+    DateOnly? Deadline,
+    string? EventName);
 
 
 public sealed record FeedDecisionRequest(string Decision);

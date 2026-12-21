@@ -104,6 +104,7 @@ public static class QuestionnaireScenario
             Description = description,
             Status = status ?? "open",
             Deadline = deadline,
+            EventName = eventName,
             CreatedAt = DateTime.UtcNow
         };
 
