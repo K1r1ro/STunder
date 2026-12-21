@@ -2,4 +2,5 @@
   <Project Path="STunder.Client/STunder.Client.csproj" />
   <Project Path="STunder.Server/STunder.Server.csproj" />
   <Project Path="STunder.Shared/STunder.Shared.csproj" />
+  <Project Path="STunder.Data/STunder.Data.csproj" />
 </Solution>
