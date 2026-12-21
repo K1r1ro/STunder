@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\STunder.Shared\STunder.Shared.csproj" />
+    <ProjectReference Include="..\STunder.Data\STunder.Data.csproj" />
   </ItemGroup>
 
   <ItemGroup>
