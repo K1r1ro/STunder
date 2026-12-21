@@ -70,6 +70,53 @@ internal static class FeedEndpoints
             return Results.Ok(cards);
         }).RequireAuthorization();
 
+        app.MapPost("/api/feed/{questionnaireId:int}/decision", async (
+            int questionnaireId,
+            FeedDecisionRequest request,
+            ClaimsPrincipal principal,
+            AppDbContext db,
+            CancellationToken ct) =>
+        {
+            var user = await GetCurrentUserAsync(principal, db, ct);
+            if (user is null)
+                return Results.Unauthorized();
+
+            var decision = request.Decision?.Trim().ToLowerInvariant();
+            if (decision is not ("like" or "skip"))
+                return Results.BadRequest(new { error = "decision должен быть \"like\" или \"skip\"" });
+
+            var questionnaire = await db.Questionnaires
+                .AsNoTracking()
+                .FirstOrDefaultAsync(q => q.Id == questionnaireId, ct);
+
+            if (questionnaire is null)
+                return Results.NotFound();
+
+            if (questionnaire.OwnerId == user.Id)
+                return Results.BadRequest(new { error = "Нельзя голосовать по своей анкете" });
+
+            var today = DateTime.Today;
+            if (questionnaire.Status != "open" || (questionnaire.Deadline is { } deadline && deadline < today))
+                return Results.BadRequest(new { error = "Анкета закрыта или срок истёк" });
+
+            var already = await db.Responses.AnyAsync(
+                r => r.QuestionnaireId == questionnaireId && r.CandidateId == user.Id, ct);
+            if (already)
+                return Results.NoContent();
+
+            db.Responses.Add(new Response
+            {
+                QuestionnaireId = questionnaireId,
+                CandidateId = user.Id,
+                Status = decision == "like" ? "pending" : "skipped",
+                CreatedAt = DateTime.UtcNow
+            });
+            await db.SaveChangesAsync(ct);
+
+            return Results.NoContent();
+        }).RequireAuthorization();
+
+    
         return app;
     }
 
