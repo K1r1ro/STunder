@@ -1,11 +1,14 @@
+using Microsoft.EntityFrameworkCore;
+using STunder.Data.Data;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using STunder.Server;
 using STunder.Server.Endpoints;
 
+
 var builder = WebApplication.CreateBuilder(args); ///создаёт объект builder, внутри которого уже есть:
-// конфигурация (appsettings.json), логирование, DI-контейнер, настройки сервера 
+// конфигурация (appsettings.json), настройки сервера 
 
 var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()!;
 var journalOptions = builder.Configuration.GetSection("Journal").Get<JournalOptions>()!;
@@ -13,6 +16,12 @@ var journalOptions = builder.Configuration.GetSection("Journal").Get<JournalOpti
 builder.Services.AddSingleton(jwtOptions);
 builder.Services.AddSingleton(journalOptions);
 builder.Services.AddSingleton<JwtIssuer>();
+
+var connectionString = builder.Configuration.GetConnectionString("Default") //  Берет строку подключения  из ConnectionStrings:Default в appsettings.Development.json
+    ?? throw new InvalidOperationException("Не задана строка подключения ConnectionStrings:Default");
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseMySQL(connectionString));
 
 
 
