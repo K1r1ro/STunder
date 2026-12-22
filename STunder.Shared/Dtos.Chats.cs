@@ -25,3 +25,16 @@ public sealed record MessageDto(
 
 // Тело запроса на отправку сообщения.
 public sealed record SendMessageRequest(string? Text);
+
+// Участник чата (GET /api/chats/{chatId}/members).
+// Используется для панели профиля в личном чате и списка участников группы.
+public sealed record ChatMemberDto(
+    long JournalId,                 // совпадает с UserProfileDto.JournalId
+    string Name,                    // «Имя Фамилия» — как в чатах
+    string? AvatarUrl,
+    bool IsOnline,
+    string? Group,
+    int? Gender,
+    int? Age,
+    string? Description,            // «О себе»
+    IReadOnlyList<string> Tags);    // навыки пользователя

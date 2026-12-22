@@ -71,7 +71,8 @@ internal static class FeedEndpoints
                     Description: x.Questionnaire.Description ?? "",
                     Tags: x.Questionnaire.QuestionnaireTags.Select(qt => qt.Tag.NameTag).ToList(),
                     Deadline: x.Questionnaire.Deadline is { } d ? DateOnly.FromDateTime(d) : null,
-                    EventName: x.Questionnaire.EventName))
+                    EventName: x.Questionnaire.EventName,
+                    AuthorAvatarUrl: x.Questionnaire.Owner.AvatarUrl))
                 .ToList();
 
             return Results.Ok(cards);

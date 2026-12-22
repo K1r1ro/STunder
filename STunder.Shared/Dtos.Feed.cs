@@ -9,7 +9,8 @@ public sealed record FeedCardDto(
     string Description,
     IReadOnlyList<string> Tags,
     DateOnly? Deadline,
-    string? EventName);
+    string? EventName,
+    string? AuthorAvatarUrl);       // аватар автора анкеты
 
 
 public sealed record FeedDecisionRequest(string Decision);

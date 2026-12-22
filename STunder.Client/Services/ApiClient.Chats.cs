@@ -84,4 +84,26 @@ public partial class ApiClient
 
         return message ?? throw new HttpRequestException("Сервер вернул пустой ответ");
     }
+
+    // GET /api/chats/{chatId}/members — участники чата.
+    // В личном чате Саня берёт участника с JournalId != User.JournalId, в группе — показывает всех.
+    public async Task<IReadOnlyList<ChatMemberDto>> GetChatMembersAsync(
+        int chatId,
+        CancellationToken ct = default)
+    {
+        using var request = CreateAuthorizedRequest(HttpMethod.Get, $"api/chats/{chatId}/members");
+        using var response = await _http.SendAsync(request, ct);
+
+        if (response.StatusCode == HttpStatusCode.Unauthorized) // 401 — токен истёк или невалиден
+            throw new UnauthorizedAccessException("Сессия истекла, войдите заново");
+
+        if (response.StatusCode == HttpStatusCode.NotFound) // 404 — чата нет или пользователь не участник
+            throw new HttpRequestException("Чат не найден или недоступен");
+
+        response.EnsureSuccessStatusCode();
+
+        var members = await response.Content.ReadFromJsonAsync<List<ChatMemberDto>>(ct);
+
+        return members ?? new List<ChatMemberDto>();
+    }
 }

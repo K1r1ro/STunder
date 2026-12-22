@@ -220,6 +220,57 @@ internal static class ChatsEndpoints
             return Results.Created($"/api/chats/{chatId}/messages/{message.Id}", dto);
         }).RequireAuthorization();
 
+        // GET /api/chats/{chatId}/members — участники чата (профиль собеседника и список группы).
+        app.MapGet("/api/chats/{chatId:int}/members", async (
+            int chatId,
+            ClaimsPrincipal principal,
+            AppDbContext db,
+            CancellationToken ct) =>
+        {
+            var user = await GetCurrentUserAsync(principal, db, ct);
+            if (user is null)
+                return Results.Unauthorized();
+
+            var chat = await GetAccessibleChatAsync(db, user, chatId, ct);
+            if (chat is null)
+                return Results.NotFound();
+
+            var members = await db.GroupMembers
+                .AsNoTracking()
+                .Where(m => m.GroupId == chatId)
+                .Select(m => new
+                {
+                    m.User.UserJournalId,
+                    m.User.LastName,
+                    m.User.FirstName,
+                    m.User.AvatarUrl,
+                    m.User.IsOnline,
+                    m.User.Group,
+                    m.User.Gender,
+                    m.User.Age,
+                    m.User.Description,
+                    Tags = m.User.UserTags.Select(ut => ut.Tag.NameTag).ToList()
+                })
+                .ToListAsync(ct);
+
+            var result = members
+                .OrderBy(m => m.LastName)
+                .ThenBy(m => m.FirstName)
+                .Select(m => new ChatMemberDto(
+                    JournalId: m.UserJournalId,
+                    Name: FormatName(m.LastName, m.FirstName),
+                    AvatarUrl: m.AvatarUrl,
+                    IsOnline: m.IsOnline,
+                    Group: m.Group,
+                    Gender: m.Gender,
+                    Age: m.Age,
+                    Description: m.Description,
+                    Tags: m.Tags))
+                .ToList();
+
+            return Results.Ok(result);
+        }).RequireAuthorization();
+
         return app;
     }
 
