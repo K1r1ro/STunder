@@ -81,7 +81,19 @@ internal static class AuthEndpoints
             }
         });
       
-        app.MapPost("/api/auth/logout", () => Results.NoContent());// Эндпоинт выхода: POST /api/auth/logout
+        app.MapPost("/api/auth/logout", async (ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
+        {
+            var journalId = long.TryParse(principal.FindFirstValue("sub"), out var id) ? id : 0;
+
+            var user = await db.Users.FirstOrDefaultAsync(u => u.UserJournalId == journalId, ct);
+            if (user is null)
+                return Results.NoContent();
+
+            user.IsOnline = false;
+            await db.SaveChangesAsync(ct);
+
+            return Results.NoContent();
+        }).RequireAuthorization();
 
 
         

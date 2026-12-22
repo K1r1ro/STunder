@@ -36,13 +36,23 @@ public partial class App : Application
     {
         var shellVm = new ShellViewModel(api, tokens, user);
 
-        shellVm.LogoutRequested += () =>
+        shellVm.LogoutRequested += async () =>
         {
+            try
+            {
+                await api.LogoutAsync();
+            }
+            catch
+            {
+                // Сервер недоступен — всё равно выходим, токены очистим ниже.
+            }
+
             tokens.Clear();
             var loginVm = new LoginViewModel(api, tokens);
             loginVm.LoggedIn += result => ShowShell(window, api, tokens, result.User);
-            window.Root.Content = new LoginView {DataContext = loginVm};
+            window.Root.Content = new LoginView { DataContext = loginVm };
         };
-        window.Root.Content = new ShellView {DataContext = shellVm};
+
+        window.Root.Content = new ShellView { DataContext = shellVm };
     }
 }
