@@ -1,3 +1,5 @@
+using System;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -28,8 +30,36 @@ public partial class App : Application
 
             loginVm.LoggedIn += result => ShowShell(window, api, tokens, result.User);
             desktop.MainWindow = window;
+
+            if (tokens.Load()) // есть сохранённый токен — пробуем войти без пароля
+                _ = TryRestoreSessionAsync(window, api, tokens);
         }
         base.OnFrameworkInitializationCompleted();
+    }
+
+    // Пытается восстановить сессию по сохранённому токену.
+    private static async Task TryRestoreSessionAsync(MainWindow window, ApiClient api, TokenStore tokens)
+    {
+        var savedToken = tokens.Token;
+
+        try
+        {
+            var profile = await api.GetMeAsync(); // сервер проверит подпись и срок 6 часов
+
+            if (tokens.Token != savedToken)
+                return; // пользователь уже успел войти заново
+
+            ShowShell(window, api, tokens, profile);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            if (tokens.Token == savedToken)
+                tokens.Clear(); // токен истёк или невалиден — остаёмся на экране входа
+        }
+        catch (Exception)
+        {
+            // Сервер недоступен — остаёмся на входе, файл не удаляем: попробуем в следующий запуск.
+        }
     }
 
     private static void ShowShell(MainWindow window, ApiClient api, TokenStore tokens, UserProfileDto user)
