@@ -26,16 +26,26 @@ public sealed class SessionStore
 
     public void Save(string token)
     {
-        if (!IsSupported || string.IsNullOrWhiteSpace(token))
+        if (string.IsNullOrWhiteSpace(token))
             return;
 
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
 
-            var plain = Encoding.UTF8.GetBytes(token);
-            var encrypted = ProtectedData.Protect(plain, null, DataProtectionScope.CurrentUser);
-            File.WriteAllBytes(_filePath, encrypted);
+            if (OperatingSystem.IsWindows())
+            {
+                // Windows: шифруем через DPAPI под текущего пользователя.
+                var plain = Encoding.UTF8.GetBytes(token);
+                var encrypted = ProtectedData.Protect(plain, null, DataProtectionScope.CurrentUser);
+                File.WriteAllBytes(_filePath, encrypted);
+            }
+            else
+            {
+                // Linux/macOS: без шифрования, но файл доступен только владельцу (chmod 600).
+                File.WriteAllText(_filePath, token);
+                File.SetUnixFileMode(_filePath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            }
         }
         catch (Exception)
         {
@@ -45,14 +55,26 @@ public sealed class SessionStore
 
     public string? Load()
     {
-        if (!IsSupported || !File.Exists(_filePath))
+        if (!File.Exists(_filePath))
             return null;
 
         try
         {
-            var encrypted = File.ReadAllBytes(_filePath);
-            var plain = ProtectedData.Unprotect(encrypted, null, DataProtectionScope.CurrentUser);
-            var token = Encoding.UTF8.GetString(plain);
+            string token;
+
+            if (OperatingSystem.IsWindows())
+            {
+                // Windows: расшифровываем DPAPI.
+                var encrypted = File.ReadAllBytes(_filePath);
+                var plain = ProtectedData.Unprotect(encrypted, null, DataProtectionScope.CurrentUser);
+                token = Encoding.UTF8.GetString(plain);
+            }
+            else
+            {
+                // Linux/macOS: читаем обычный файл.
+                token = File.ReadAllText(_filePath);
+            }
+
             return string.IsNullOrWhiteSpace(token) ? null : token;
         }
         catch (Exception)
