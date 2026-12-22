@@ -175,7 +175,7 @@
             ClipToBounds="True">
         <Grid ColumnDefinitions="250,*">
 
-            <!-- ===== Левая колонка: меню ===== -->
+            <!-- Левая колонка: меню -->
             <Border Grid.Column="0" Background="#15111F"
                     BorderBrush="#2A2238" BorderThickness="0,0,1,0" Padding="16,18">
                 <Grid RowDefinitions="Auto,*,Auto">
@@ -257,7 +257,7 @@
                 </Grid>
             </Border>
 
-            <!-- ===== Правая часть: раздел ===== -->
+            <!-- Правая часть: раздел -->
             <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="24,20,20,4">
                     <StackPanel Spacing="3">
@@ -274,7 +274,7 @@
                 <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
                     <Grid Margin="24,4,24,16">
 
-                        <!-- ===== Профиль ===== -->
+                        <!-- Профиль -->
                         <StackPanel IsVisible="{Binding IsProfileSelected}" Spacing="0">
                             <Grid ColumnDefinitions="*,Auto" Margin="4,14,4,6">
                                 <TextBlock Text="Основные данные" Classes="sect" Margin="0" />
@@ -349,7 +349,7 @@
                             </Border>
                         </StackPanel>
 
-                        <!-- ===== Уведомления ===== -->
+                        <!-- Уведомления -->
                         <StackPanel IsVisible="{Binding IsNotificationsSelected}" Spacing="0">
                             <Grid ColumnDefinitions="*,Auto" Margin="4,14,4,6">
                                 <TextBlock Text="Уведомления" Classes="sect" Margin="0" />
@@ -454,7 +454,7 @@
                             </Border>
                         </StackPanel>
 
-                        <!-- ===== Аккаунт и сессия ===== -->
+                        <!-- Аккаунт и сессия -->
                         <StackPanel IsVisible="{Binding IsAccountSelected}" Spacing="0">
                             <TextBlock Text="Учётная запись" Classes="sect" />
                             <Border Classes="panel">
@@ -518,7 +518,7 @@
                             </Border>
                         </StackPanel>
 
-                        <!-- ===== Внешний вид ===== -->
+                        <!-- Внешний вид -->
                         <StackPanel IsVisible="{Binding IsAppearanceSelected}" Spacing="0">
                             <TextBlock Text="Тема" Classes="sect" />
                             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
@@ -627,7 +627,7 @@
                             </Border>
                         </StackPanel>
 
-                        <!-- ===== О приложении ===== -->
+                        <!-- О приложении -->
                         <StackPanel IsVisible="{Binding IsAboutSelected}" Spacing="0">
                             <Border Classes="panel" Padding="16" Margin="0,14,0,0">
                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">

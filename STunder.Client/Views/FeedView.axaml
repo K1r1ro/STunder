@@ -47,7 +47,7 @@
         </Style>
     </UserControl.Styles>
 
-    <!-- ClipToBounds — чтобы улетающая карточка не вылезала за пределы страницы -->
+    <!-- ClipToBounds -->
     <Grid ClipToBounds="True">
         <Grid.Background>
             <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">

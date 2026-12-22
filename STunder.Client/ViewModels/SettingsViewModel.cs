@@ -7,23 +7,23 @@ using STunder.Shared;
 
 namespace STunder.Client.ViewModels;
 
-// Разделы панели настроек (левое меню).
+// Левое меню
 public enum SettingsSection { Profile, Notifications, Account, Appearance, About }
 
-// Выбранная тема (пока только визуальный выбор).
+// Выбранная тема (заглушка)
 public enum AppTheme { Dark, Light, System }
 
-// Масштаб интерфейса (пока только визуальный выбор).
+// Масштаб интерфейса (заглушка)
 public enum InterfaceScale { Compact, Medium, Large }
 
-// ViewModel модальной панели «Настройки».
+// Модалка "Настройки"
 public partial class SettingsViewModel : ObservableObject
 {
     public SettingsViewModel(UserProfileDto user)
     {
         User = user;
 
-        // Навыки-заглушки, позже придут из профиля/БД.
+        // Навыки-заглушки
         Skills.Add(new FeedTag("Figma"));
         Skills.Add(new FeedTag("MySQL"));
         Skills.Add(new FeedTag("C#"));
@@ -34,11 +34,11 @@ public partial class SettingsViewModel : ObservableObject
 
     public UserProfileDto User { get; }
 
-    // События для ShellViewModel: закрыть панель и выйти из аккаунта.
+    // События для ShellViewModel
     public event Action? CloseRequested;
     public event Action? LogoutRequested;
 
-    // ---------- Навигация ----------
+    // Навигация
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsProfileSelected))]
     [NotifyPropertyChangedFor(nameof(IsNotificationsSelected))]
@@ -82,7 +82,7 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand] private void Close() => CloseRequested?.Invoke();
     [RelayCommand] private void Logout() => LogoutRequested?.Invoke();
 
-    // ---------- Данные пользователя ----------
+    // Данные пользователя
     public string FullName => string.Join(" ",
         new[] { User.LastName, User.FirstName, User.MiddleName }
             .Where(p => !string.IsNullOrWhiteSpace(p)));
@@ -122,7 +122,7 @@ public partial class SettingsViewModel : ObservableObject
         NewTag = string.Empty;
     }
 
-    // ---------- Уведомления ----------
+    // Уведомления
     [ObservableProperty][NotifyPropertyChangedFor(nameof(NotificationsSummary))] private bool _newLike = true;
     [ObservableProperty][NotifyPropertyChangedFor(nameof(NotificationsSummary))] private bool _importantLike = true;
     [ObservableProperty][NotifyPropertyChangedFor(nameof(NotificationsSummary))] private bool _newMessages = true;
@@ -131,7 +131,7 @@ public partial class SettingsViewModel : ObservableObject
     public string NotificationsSummary =>
         $"{new[] { NewLike, ImportantLike, NewMessages, SystemNotifications }.Count(x => x)} из 4 включены";
 
-    // ---------- Внешний вид ----------
+    // Внешний вид
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDarkTheme))]
     [NotifyPropertyChangedFor(nameof(IsLightTheme))]
@@ -163,7 +163,7 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _reduceAnimations;
     [ObservableProperty] private bool _showTooltips = true;
 
-    // ---------- Заглушки ----------
+    // Заглушки
     [RelayCommand] private void CheckUpdates() { /* TODO: обновления — вне MVP */ }
     [RelayCommand] private void OpenSupport() { /* TODO: ссылка на поддержку */ }
     [RelayCommand] private void OpenPrivacy() { /* TODO: политика конфиденциальности */ }
