@@ -4,49 +4,58 @@
              xmlns:views="using:STunder.Client.Views"
              x:Class="STunder.Client.Views.ShellView"
              x:DataType="vm:ShellViewModel">
-    <Grid RowDefinitions="Auto,*">
-        <Grid.Background>
-            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#2A1846" Offset="0" />
-                <GradientStop Color="#180D2B" Offset="0.5" />
-                <GradientStop Color="#07040D" Offset="1" />
-            </LinearGradientBrush>
-        </Grid.Background>
+    <UserControl.Styles>
+        <Style Selector="Button.nav">
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*" Background="{DynamicResource AppBackgroundBrush}">
 
         <!-- Верхняя панель -->
         <Border Grid.Row="0"
-                Background="#14101F"
-                BorderBrush="#2A2238"
+                Background="{DynamicResource HeaderBgBrush}"
+                BorderBrush="{DynamicResource HeaderBorderBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="24,14">
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14"
                             VerticalAlignment="Center">
-                    <Ellipse Width="38" Height="38" Fill="#E5E7EB" VerticalAlignment="Center" />
+                    <Ellipse Width="38" Height="38" Fill="{DynamicResource LogoFillBrush}"
+                             VerticalAlignment="Center" />
                     <TextBlock Text="STunder"
                                FontSize="22" FontWeight="Bold"
-                               Foreground="White"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
                                VerticalAlignment="Center" />
                 </StackPanel>
 
-                <StackPanel Grid.Column="1"
-                            Orientation="Horizontal"
-                            Spacing="28"
-                            Margin="44,0,0,0"
-                            VerticalAlignment="Center">
-                    <Button Classes="nav"
-                            Classes.active="{Binding IsFeedActive}"
-                            Content="Анкеты"
-                            Command="{Binding ShowFeedCommand}" />
-                    <Button Classes="nav"
-                            Classes.active="{Binding IsChatsActive}"
-                            Content="Чаты"
-                            Command="{Binding ShowChatsCommand}" />
-                    <Button Classes="nav"
-                            Classes.active="{Binding IsProfileActive}"
-                            Content="Профиль"
-                            Command="{Binding ShowProfileCommand}" />
-                </StackPanel>
+                <Grid x:Name="NavHost" Grid.Column="1" Margin="44,0,0,0">
+                    <StackPanel x:Name="NavTabs"
+                                Orientation="Horizontal"
+                                Spacing="28"
+                                VerticalAlignment="Center">
+                        <Button x:Name="FeedTab" Classes="nav"
+                                Classes.active="{Binding IsFeedActive}"
+                                Content="Анкеты"
+                                Command="{Binding ShowFeedCommand}" />
+                        <Button x:Name="ChatsTab" Classes="nav"
+                                Classes.active="{Binding IsChatsActive}"
+                                Content="Чаты"
+                                Command="{Binding ShowChatsCommand}" />
+                        <Button x:Name="ProfileTab" Classes="nav"
+                                Classes.active="{Binding IsProfileActive}"
+                                Content="Профиль"
+                                Command="{Binding ShowProfileCommand}" />
+                    </StackPanel>
+
+                    <!-- Полоска под активной вкладкой -->
+                    <Border x:Name="NavIndicator"
+                            Width="0" Height="2"
+                            Background="{DynamicResource NavUnderlineBrush}" CornerRadius="1"
+                            HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                            Margin="0,0,0,2"
+                            IsHitTestVisible="False" />
+                </Grid>
 
                 <StackPanel Grid.Column="2"
                             Orientation="Horizontal"
@@ -54,36 +63,58 @@
                             VerticalAlignment="Center">
                     <Button Classes="icon" Padding="6">
                         <Grid Width="22" Height="22">
-                            <Path Width="18" Height="18" Stretch="Uniform" Fill="#C9C3DA"
-                                Data="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
-                            <Ellipse Width="7" Height="7" Fill="#A78BFA"
+                            <Path Width="18" Height="18" Stretch="Uniform"
+                                  Fill="{DynamicResource IconBrush}"
+                                  Data="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
+                            <Ellipse Width="7" Height="7"
+                                     Fill="{DynamicResource BellDotBrush}"
                                      HorizontalAlignment="Right" VerticalAlignment="Top"
                                      Margin="0,1,0,0" />
                         </Grid>
                     </Button>
-                    <Ellipse Width="36" Height="36" Fill="#E5E7EB" VerticalAlignment="Center" />
+                    <Ellipse Width="36" Height="36" Fill="{DynamicResource LogoFillBrush}"
+                             VerticalAlignment="Center"
+                             IsVisible="{Binding !HasAvatarImage}" />
+                    <Border Width="36" Height="36" CornerRadius="18" ClipToBounds="True"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding HasAvatarImage}">
+                        <Image Source="{Binding AvatarImage}" Stretch="UniformToFill" />
+                    </Border>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- Текущая страница -->
-        <ContentControl Grid.Row="1" Content="{Binding CurrentPage}">
-            <ContentControl.DataTemplates>
-                <DataTemplate DataType="vm:FeedViewModel">
-                    <views:FeedView />
-                </DataTemplate>
-                <DataTemplate DataType="vm:ChatsViewModel">
-                    <views:ChatsView />
-                </DataTemplate>
-                <DataTemplate DataType="vm:ProfileViewModel">
-                    <views:ProfileView />
-                </DataTemplate>
-            </ContentControl.DataTemplates>
-        </ContentControl>
+        <Border Grid.Row="1" ClipToBounds="True">
+            <ContentControl x:Name="PageHost" Content="{Binding CurrentPage}">
+                <ContentControl.DataTemplates>
+                    <DataTemplate DataType="vm:FeedViewModel">
+                        <views:FeedView />
+                    </DataTemplate>
+                    <DataTemplate DataType="vm:ChatsViewModel">
+                        <views:ChatsView />
+                    </DataTemplate>
+                    <DataTemplate DataType="vm:ProfileViewModel">
+                        <views:ProfileView />
+                    </DataTemplate>
+                </ContentControl.DataTemplates>
+            </ContentControl>
+        </Border>
+
+        <!-- Статус бар -->
+        <ProgressBar Grid.Row="1"
+                     Height="3"
+                     VerticalAlignment="Bottom"
+                     IsIndeterminate="True"
+                     IsVisible="{Binding IsServerOffline}"
+                     Foreground="#EF4444"
+                     Background="Transparent"
+                     Minimum="0" Maximum="100"
+                     IsHitTestVisible="False" />
 
         <Border Grid.Row="0" Grid.RowSpan="2"
                 IsVisible="{Binding IsSettingsOpen}"
-                Background="#B3050308">
+                Background="{DynamicResource OverlayBrush}">
             <views:SettingsView DataContext="{Binding Settings}" />
         </Border>
 

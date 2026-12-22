@@ -4,5 +4,11 @@
         Title="STunder"
         Width="1100" Height="700"
         MinWidth="1024" MinHeight="600">
-    <ContentControl x:Name="Root" />
+    <ContentControl x:Name="Root">
+        <ContentControl.Transitions>
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.16" />
+            </Transitions>
+        </ContentControl.Transitions>
+    </ContentControl>
 </Window>

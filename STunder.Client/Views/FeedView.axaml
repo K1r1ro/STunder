@@ -48,106 +48,77 @@
     </UserControl.Styles>
 
     <!-- ClipToBounds -->
-    <Grid ClipToBounds="True">
-        <Grid.Background>
-            <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-                <GradientStop Color="#3A0B16" Offset="0" />
-                <GradientStop Color="#1B0C2C" Offset="0.28" />
-                <GradientStop Color="#150A25" Offset="0.5" />
-                <GradientStop Color="#1B0C2C" Offset="0.72" />
-                <GradientStop Color="#0B3A1E" Offset="1" />
-            </LinearGradientBrush>
-        </Grid.Background>
+    <Grid ClipToBounds="True" Background="{DynamicResource FeedBackgroundBrush}">
 
         <!-- Левая зона: Скип -->
         <Border x:Name="LeftZone" Classes="zone"
                 HorizontalAlignment="Left" Width="200"
                 IsVisible="{Binding HasCard}"
                 Cursor="Hand"
+                Background="{DynamicResource SkipZoneBrush}"
                 PointerEntered="OnLeftEnter"
                 PointerExited="OnLeftExit"
-                PointerPressed="OnLeftPressed">
-            <Border.Background>
-                <RadialGradientBrush Center="0%,50%" GradientOrigin="0%,50%"
-                                    RadiusX="100%" RadiusY="75%">
-                    <GradientStop Color="#CCA32035" Offset="0" />
-                    <GradientStop Color="#EBA32035" Offset="0.12" />
-                    <GradientStop Color="#C7A32035" Offset="0.25" />
-                    <GradientStop Color="#94A32035" Offset="0.4" />
-                    <GradientStop Color="#61A32035" Offset="0.55" />
-                    <GradientStop Color="#33A32035" Offset="0.7" />
-                    <GradientStop Color="#17A32035" Offset="0.82" />
-                    <GradientStop Color="#08A32035" Offset="0.92" />
-                    <GradientStop Color="#00A32035" Offset="1" />
-                </RadialGradientBrush>
-            </Border.Background>
-        </Border>
+                PointerPressed="OnLeftPressed" />
 
         <!-- Правая зона: Откликнуться -->
         <Border x:Name="RightZone" Classes="zone"
                 HorizontalAlignment="Right" Width="200"
                 IsVisible="{Binding HasCard}"
                 Cursor="Hand"
+                Background="{DynamicResource LikeZoneBrush}"
                 PointerEntered="OnRightEnter"
                 PointerExited="OnRightExit"
-                PointerPressed="OnRightPressed">
-            <Border.Background>
-                <RadialGradientBrush Center="100%,50%" GradientOrigin="100%,50%"
-                                    RadiusX="100%" RadiusY="75%">
-                    <GradientStop Color="#CC1F8A4C" Offset="0" />
-                    <GradientStop Color="#EB1F8A4C" Offset="0.12" />
-                    <GradientStop Color="#C71F8A4C" Offset="0.25" />
-                    <GradientStop Color="#941F8A4C" Offset="0.4" />
-                    <GradientStop Color="#611F8A4C" Offset="0.55" />
-                    <GradientStop Color="#331F8A4C" Offset="0.7" />
-                    <GradientStop Color="#171F8A4C" Offset="0.82" />
-                    <GradientStop Color="#081F8A4C" Offset="0.92" />
-                    <GradientStop Color="#001F8A4C" Offset="1" />
-                </RadialGradientBrush>
-            </Border.Background>
-        </Border>
+                PointerPressed="OnRightPressed" />
 
         <!-- Карточка + «Вернуться назад» -->
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                     Spacing="22" IsVisible="{Binding HasCard}">
 
             <Border x:Name="Card" Width="380"
-                    Background="#14101F"
-                    BorderBrush="#2A2238" BorderThickness="1"
+                    Background="{DynamicResource CardBgBrush}"
+                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                     CornerRadius="16" Padding="14"
                     BoxShadow="0 20 50 0 #55000000">
                 <StackPanel Spacing="10">
 
                     <!-- Автор -->
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                        <Ellipse Grid.Column="0" Width="34" Height="34" Fill="#E5E7EB" />
+                        <Ellipse Grid.Column="0" Width="34" Height="34"
+                                 Fill="{DynamicResource AvatarFillBrush}"
+                                 IsVisible="{Binding !HasAuthorAvatar}" />
+                        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="17"
+                                ClipToBounds="True"
+                                IsVisible="{Binding HasAuthorAvatar}">
+                            <Image Source="{Binding AuthorAvatarImage}" Stretch="UniformToFill" />
+                        </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
                             <TextBlock Text="{Binding AuthorName}"
                                        FontSize="14" FontWeight="SemiBold"
-                                       Foreground="#F3F4F6" />
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
                             <TextBlock Text="{Binding AuthorGroup}"
                                        FontSize="11"
-                                       Foreground="#9A93AD" />
+                                       Foreground="{DynamicResource TextMutedBrush}" />
                         </StackPanel>
                     </Grid>
 
                     <!-- Описание -->
-                    <Border Background="#0E0B16"
-                            BorderBrush="#2A2238" BorderThickness="1"
+                    <Border Background="{DynamicResource CardInnerBgBrush}"
+                            BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                             CornerRadius="12" Padding="14"
                             MinHeight="230">
                         <StackPanel Spacing="8">
                             <TextBlock Text="{Binding Title}"
                                        FontSize="16" FontWeight="SemiBold"
-                                       Foreground="#F3F4F6" TextWrapping="Wrap" />
+                                       Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding Description}"
                                        FontSize="12" LineHeight="18"
-                                       Foreground="#B7B0C8" TextWrapping="Wrap" />
+                                       Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
 
                     <!-- Ищем -->
-                    <TextBlock Text="Ищем" FontSize="11" Foreground="#9A93AD" />
+                    <TextBlock Text="Ищем" FontSize="11"
+                               Foreground="{DynamicResource TextMutedBrush}" />
                     <ItemsControl ItemsSource="{Binding Tags}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -156,19 +127,19 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:FeedTag">
-                                <Border Background="#1E1630"
-                                        BorderBrush="#7C5CFF" BorderThickness="1"
+                                <Border Background="{DynamicResource TagBgBrush}"
+                                        BorderBrush="{DynamicResource TagBorderBrush}" BorderThickness="1"
                                         CornerRadius="6" Padding="8,4"
                                         Margin="0,0,6,4">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <Path Width="10" Height="10" Stretch="Uniform"
-                                              Stroke="#A78BFA" StrokeThickness="1.8"
+                                              Stroke="{DynamicResource TagIconBrush}" StrokeThickness="1.8"
                                               StrokeLineCap="Round" StrokeJoin="Round"
                                               VerticalAlignment="Center"
                                               Data="M2 6l3 3 5-6" />
                                         <TextBlock Text="{Binding Name}"
                                                    FontSize="11"
-                                                   Foreground="#E5E7EB"
+                                                   Foreground="{DynamicResource TagTextBrush}"
                                                    VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Border>
@@ -177,26 +148,26 @@
                     </ItemsControl>
 
                     <!-- Разделитель -->
-                    <Border Height="1" Background="#2A2238" Margin="0,2" />
+                    <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,2" />
 
                     <!-- Метаданные -->
                     <StackPanel Spacing="6">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Path Width="12" Height="12" Stretch="Uniform"
-                                  Stroke="#8B85A1" StrokeThickness="1.6"
+                                  Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6"
                                   VerticalAlignment="Center"
                                   Data="M3 5h14v14H3zM3 9h14M7 3v3M13 3v3" />
                             <TextBlock Text="{Binding DeadlineLine}"
-                                       FontSize="11" Foreground="#9A93AD" />
+                                       FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasEvent}">
                             <Path Width="12" Height="12" Stretch="Uniform"
-                                  Stroke="#8B85A1" StrokeThickness="1.6"
+                                  Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6"
                                   StrokeJoin="Round"
                                   VerticalAlignment="Center"
                                   Data="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.4l6-.8z" />
                             <TextBlock Text="{Binding EventLine}"
-                                       FontSize="11" Foreground="#9A93AD" />
+                                       FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
@@ -206,12 +177,12 @@
             <Button Classes="back" HorizontalAlignment="Center" Click="OnBackClick">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Path Width="8" Height="12" Stretch="Uniform"
-                          Stroke="#8B85A1" StrokeThickness="1.8"
+                          Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.8"
                           StrokeLineCap="Round" StrokeJoin="Round"
                           VerticalAlignment="Center"
                           Data="M9 3L4 8l5 5" />
                     <TextBlock Text="Вернуться назад" FontSize="12"
-                               Foreground="#8B85A1" VerticalAlignment="Center" />
+                               Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
         </StackPanel>
@@ -222,14 +193,14 @@
                     Spacing="10">
             <TextBlock Text="Анкеты закончились"
                        FontSize="20" FontWeight="SemiBold"
-                       Foreground="#F3F4F6" HorizontalAlignment="Center" />
+                       Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
             <TextBlock Text="Возвращайся позже — новые анкеты появятся здесь"
-                       FontSize="13" Foreground="#9A93AD" HorizontalAlignment="Center" />
+                       FontSize="13" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
             <Button Classes="back" HorizontalAlignment="Center"
                     IsVisible="{Binding CanGoBack}"
                     Click="OnBackClick"
                     Content="Вернуться назад"
-                    Foreground="#8B85A1" />
+                    Foreground="{DynamicResource TextMutedBrush}" />
         </StackPanel>
     </Grid>
 </UserControl>

@@ -3,31 +3,253 @@
     <Styles.Resources>
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
+
+                <!-- Светлая тема -->
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F5F6FA" />
-                    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#16181D" />
-                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#6B7280" />
-                    <SolidColorBrush x:Key="BorderBrush" Color="#E5E7EB" />
-                    <SolidColorBrush x:Key="AccentBrush" Color="#4F46E5" />
-                    <SolidColorBrush x:Key="AccentHoverBrush" Color="#4338CA" />
-                    <SolidColorBrush x:Key="HeroBrush" Color="#312E81" />
-                    <SolidColorBrush x:Key="HeroMutedBrush" Color="#C7D2FE" />
+                    <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#F5F2FC" Offset="0" />
+                        <GradientStop Color="#EAE5F7" Offset="0.5" />
+                        <GradientStop Color="#E1DAF2" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="LoginBackgroundBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#F7F5FD" Offset="0" />
+                        <GradientStop Color="#EAE4F8" Offset="0.55" />
+                        <GradientStop Color="#DDD4F1" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="LoginAccentTextBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#8B5CF6" Offset="0" />
+                        <GradientStop Color="#7C3AED" Offset="0.6" />
+                        <GradientStop Color="#6D28D9" Offset="1" />
+                    </LinearGradientBrush>
+
+                    <SolidColorBrush x:Key="HeaderBgBrush" Color="#DDD8EC" />
+                    <SolidColorBrush x:Key="HeaderBorderBrush" Color="#C9C2DE" />
+                    <SolidColorBrush x:Key="PanelBgBrush" Color="#E7E2F4" />
+                    <SolidColorBrush x:Key="PanelAltBgBrush" Color="#EEEAF8" />
+                    <SolidColorBrush x:Key="PanelBorderBrush" Color="#D5CEE6" />
+                    <SolidColorBrush x:Key="SurfaceBgBrush" Color="#F7F5FC" />
+                    <SolidColorBrush x:Key="CardBgBrush" Color="#DCD5EF" />
+                    <SolidColorBrush x:Key="CardBorderBrush" Color="#C9C2DE" />
+                    <SolidColorBrush x:Key="InputBgBrush" Color="#F7F5FC" />
+                    <SolidColorBrush x:Key="InputBorderBrush" Color="#CFC8E2" />
+                    <SolidColorBrush x:Key="AuthInputBgBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AuthInputBorderBrush" Color="#CFC8E2" />
+
+                    <SolidColorBrush x:Key="AccentBrush" Color="#7C3AED" />
+                    <SolidColorBrush x:Key="AccentHoverBrush" Color="#6D28D9" />
+                    <SolidColorBrush x:Key="AccentSoftBrush" Color="#E4DAF9" />
+                    <SolidColorBrush x:Key="AccentBorderBrush" Color="#C9B8F0" />
+
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1E1B2E" />
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#4B4560" />
+                    <SolidColorBrush x:Key="TextMutedBrush" Color="#6E6885" />
+                    <SolidColorBrush x:Key="TextFaintBrush" Color="#8A84A0" />
+
                     <SolidColorBrush x:Key="DangerBrush" Color="#DC2626" />
                     <SolidColorBrush x:Key="DangerSoftBrush" Color="#FEE2E2" />
+                    <SolidColorBrush x:Key="DangerBorderBrush" Color="#F3B4B4" />
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#10B981" />
+
+                    <SolidColorBrush x:Key="NavUnderlineBrush" Color="#1E1B2E" />
+                    <SolidColorBrush x:Key="OverlayBrush" Color="#66000000" />
+                    <SolidColorBrush x:Key="LogoFillBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="IconBrush" Color="#3B3550" />
+                    <SolidColorBrush x:Key="IconHoverBrush" Color="#1A1E1B2E" />
+                    <SolidColorBrush x:Key="BellDotBrush" Color="#8B5CF6" />
+
+                    <SolidColorBrush x:Key="LoginCardBrush" Color="#F2FFFFFF" />
+                    <SolidColorBrush x:Key="LoginCardBorderBrush" Color="#D9D2EA" />
+                    <SolidColorBrush x:Key="LoginSubtitleBrush" Color="#5B5570" />
+                    <SolidColorBrush x:Key="PlaceholderBrush" Color="#7A7490" />
+
+                    <!-- Лента -->
+                    <LinearGradientBrush x:Key="FeedBackgroundBrush" StartPoint="0%,50%" EndPoint="100%,50%">
+                        <GradientStop Color="#F4EEFD" Offset="0" />
+                        <GradientStop Color="#F8F5FE" Offset="0.28" />
+                        <GradientStop Color="#F1ECFA" Offset="0.5" />
+                        <GradientStop Color="#F5F1FC" Offset="0.72" />
+                        <GradientStop Color="#EAF6EF" Offset="1" />
+                    </LinearGradientBrush>
+                    <RadialGradientBrush x:Key="SkipZoneBrush" Center="0%,50%" GradientOrigin="0%,50%" RadiusX="100%" RadiusY="75%">
+                        <GradientStop Color="#B8EF4444" Offset="0" />
+                        <GradientStop Color="#A6EF4444" Offset="0.12" />
+                        <GradientStop Color="#8CEF4444" Offset="0.25" />
+                        <GradientStop Color="#6BEF4444" Offset="0.4" />
+                        <GradientStop Color="#4DEF4444" Offset="0.55" />
+                        <GradientStop Color="#2EEF4444" Offset="0.7" />
+                        <GradientStop Color="#17EF4444" Offset="0.82" />
+                        <GradientStop Color="#0AEF4444" Offset="0.92" />
+                        <GradientStop Color="#00EF4444" Offset="1" />
+                    </RadialGradientBrush>
+                    <RadialGradientBrush x:Key="LikeZoneBrush" Center="100%,50%" GradientOrigin="100%,50%" RadiusX="100%" RadiusY="75%">
+                        <GradientStop Color="#B822C55E" Offset="0" />
+                        <GradientStop Color="#A622C55E" Offset="0.12" />
+                        <GradientStop Color="#8C22C55E" Offset="0.25" />
+                        <GradientStop Color="#6B22C55E" Offset="0.4" />
+                        <GradientStop Color="#4D22C55E" Offset="0.55" />
+                        <GradientStop Color="#2E22C55E" Offset="0.7" />
+                        <GradientStop Color="#1722C55E" Offset="0.82" />
+                        <GradientStop Color="#0A22C55E" Offset="0.92" />
+                        <GradientStop Color="#0022C55E" Offset="1" />
+                    </RadialGradientBrush>
+
+                    <SolidColorBrush x:Key="CardInnerBgBrush" Color="#F1ECFA" />
+                    <SolidColorBrush x:Key="TagBgBrush" Color="#EDE5FC" />
+                    <SolidColorBrush x:Key="TagBorderBrush" Color="#C4B5FD" />
+                    <SolidColorBrush x:Key="TagIconBrush" Color="#7C3AED" />
+                    <SolidColorBrush x:Key="TagTextBrush" Color="#2E2A40" />
+                    <SolidColorBrush x:Key="AvatarFillBrush" Color="#CFC8E2" />
+                    <SolidColorBrush x:Key="HoverBgBrush" Color="#E6DEF6" />
+                    <SolidColorBrush x:Key="AccentTextBrush" Color="#6D28D9" />
+
+                    <!-- Чаты -->
+                    <LinearGradientBrush x:Key="BubbleMineBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#7C3AED" Offset="0" />
+                        <GradientStop Color="#6D28D9" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="UnreadBadgeBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#8B5CF6" Offset="0" />
+                        <GradientStop Color="#7C3AED" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="BubbleMineTextBrush" Color="#EDE9FE" />
+
+                    <!-- Настройки -->
+                    <SolidColorBrush x:Key="SettingsModalBgBrush" Color="#F4F1FB" />
+                    <SolidColorBrush x:Key="SettingsSideBgBrush" Color="#E9E4F6" />
+                    <SolidColorBrush x:Key="SettingsPanelBgBrush" Color="#FAF8FE" />
+                    <SolidColorBrush x:Key="SettingsRowBorderBrush" Color="#E3DDF2" />
+                    <SolidColorBrush x:Key="SwitchTrackBrush" Color="#C9C2DE" />
+                    <SolidColorBrush x:Key="SwitchTrackHoverBrush" Color="#B8AFD4" />
+                    <SolidColorBrush x:Key="SwitchKnobBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SuccessSoftBrush" Color="#D1FAE5" />
+                    <SolidColorBrush x:Key="SuccessCardBrush" Color="#E6F6EE" />
+                    <SolidColorBrush x:Key="SuccessTextBrush" Color="#065F46" />
+                    <SolidColorBrush x:Key="InfoSoftBrush" Color="#E0E7FF" />
+                    <SolidColorBrush x:Key="WarningBrush" Color="#D97706" />
                 </ResourceDictionary>
+
+                <!-- Тёмная тема -->
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0F1115" />
-                    <SolidColorBrush x:Key="SurfaceBrush" Color="#171A21" />
+                    <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#2A1846" Offset="0" />
+                        <GradientStop Color="#180D2B" Offset="0.5" />
+                        <GradientStop Color="#07040D" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="LoginBackgroundBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#1F0B38" Offset="0" />
+                        <GradientStop Color="#150A25" Offset="0.55" />
+                        <GradientStop Color="#07030D" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="LoginAccentTextBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#A79BFF" Offset="0" />
+                        <GradientStop Color="#8574FF" Offset="0.6" />
+                        <GradientStop Color="#6D5DF6" Offset="1" />
+                    </LinearGradientBrush>
+
+                    <SolidColorBrush x:Key="HeaderBgBrush" Color="#14101F" />
+                    <SolidColorBrush x:Key="HeaderBorderBrush" Color="#2A2238" />
+                    <SolidColorBrush x:Key="PanelBgBrush" Color="#14101F" />
+                    <SolidColorBrush x:Key="PanelAltBgBrush" Color="#120E1D" />
+                    <SolidColorBrush x:Key="PanelBorderBrush" Color="#241E33" />
+                    <SolidColorBrush x:Key="SurfaceBgBrush" Color="#1A1528" />
+                    <SolidColorBrush x:Key="CardBgBrush" Color="#1E1830" />
+                    <SolidColorBrush x:Key="CardBorderBrush" Color="#2A2238" />
+                    <SolidColorBrush x:Key="InputBgBrush" Color="#1A1528" />
+                    <SolidColorBrush x:Key="InputBorderBrush" Color="#2A2238" />
+                    <SolidColorBrush x:Key="AuthInputBgBrush" Color="#241A36" />
+                    <SolidColorBrush x:Key="AuthInputBorderBrush" Color="#3A2D52" />
+
+                    <SolidColorBrush x:Key="AccentBrush" Color="#7C3AED" />
+                    <SolidColorBrush x:Key="AccentHoverBrush" Color="#8B5CF6" />
+                    <SolidColorBrush x:Key="AccentSoftBrush" Color="#241A36" />
+                    <SolidColorBrush x:Key="AccentBorderBrush" Color="#3A2D52" />
+
                     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F3F4F6" />
-                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9CA3AF" />
-                    <SolidColorBrush x:Key="BorderBrush" Color="#2A2F3A" />
-                    <SolidColorBrush x:Key="AccentBrush" Color="#6366F1" />
-                    <SolidColorBrush x:Key="AccentHoverBrush" Color="#818CF8" />
-                    <SolidColorBrush x:Key="HeroBrush" Color="#1E1B4B" />
-                    <SolidColorBrush x:Key="HeroMutedBrush" Color="#C7D2FE" />
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#C9C3DA" />
+                    <SolidColorBrush x:Key="TextMutedBrush" Color="#8B85A1" />
+                    <SolidColorBrush x:Key="TextFaintBrush" Color="#6F6885" />
+
                     <SolidColorBrush x:Key="DangerBrush" Color="#F87171" />
                     <SolidColorBrush x:Key="DangerSoftBrush" Color="#3B1515" />
+                    <SolidColorBrush x:Key="DangerBorderBrush" Color="#5A2A2A" />
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#34D399" />
+
+                    <SolidColorBrush x:Key="NavUnderlineBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="OverlayBrush" Color="#B3050308" />
+                    <SolidColorBrush x:Key="LogoFillBrush" Color="#E5E7EB" />
+                    <SolidColorBrush x:Key="IconBrush" Color="#C9C3DA" />
+                    <SolidColorBrush x:Key="IconHoverBrush" Color="#33FFFFFF" />
+                    <SolidColorBrush x:Key="BellDotBrush" Color="#A78BFA" />
+
+                    <SolidColorBrush x:Key="LoginCardBrush" Color="#F01A1428" />
+                    <SolidColorBrush x:Key="LoginCardBorderBrush" Color="#33FFFFFF" />
+                    <SolidColorBrush x:Key="LoginSubtitleBrush" Color="#A8A3B8" />
+                    <SolidColorBrush x:Key="PlaceholderBrush" Color="#42FFFFFF" />
+
+                    <!-- Лента -->
+                    <LinearGradientBrush x:Key="FeedBackgroundBrush" StartPoint="0%,50%" EndPoint="100%,50%">
+                        <GradientStop Color="#3A0B16" Offset="0" />
+                        <GradientStop Color="#1B0C2C" Offset="0.28" />
+                        <GradientStop Color="#150A25" Offset="0.5" />
+                        <GradientStop Color="#1B0C2C" Offset="0.72" />
+                        <GradientStop Color="#0B3A1E" Offset="1" />
+                    </LinearGradientBrush>
+                    <RadialGradientBrush x:Key="SkipZoneBrush" Center="0%,50%" GradientOrigin="0%,50%" RadiusX="100%" RadiusY="75%">
+                        <GradientStop Color="#CCA32035" Offset="0" />
+                        <GradientStop Color="#EBA32035" Offset="0.12" />
+                        <GradientStop Color="#C7A32035" Offset="0.25" />
+                        <GradientStop Color="#94A32035" Offset="0.4" />
+                        <GradientStop Color="#61A32035" Offset="0.55" />
+                        <GradientStop Color="#33A32035" Offset="0.7" />
+                        <GradientStop Color="#17A32035" Offset="0.82" />
+                        <GradientStop Color="#08A32035" Offset="0.92" />
+                        <GradientStop Color="#00A32035" Offset="1" />
+                    </RadialGradientBrush>
+                    <RadialGradientBrush x:Key="LikeZoneBrush" Center="100%,50%" GradientOrigin="100%,50%" RadiusX="100%" RadiusY="75%">
+                        <GradientStop Color="#CC1F8A4C" Offset="0" />
+                        <GradientStop Color="#EB1F8A4C" Offset="0.12" />
+                        <GradientStop Color="#C71F8A4C" Offset="0.25" />
+                        <GradientStop Color="#941F8A4C" Offset="0.4" />
+                        <GradientStop Color="#611F8A4C" Offset="0.55" />
+                        <GradientStop Color="#331F8A4C" Offset="0.7" />
+                        <GradientStop Color="#171F8A4C" Offset="0.82" />
+                        <GradientStop Color="#081F8A4C" Offset="0.92" />
+                        <GradientStop Color="#001F8A4C" Offset="1" />
+                    </RadialGradientBrush>
+
+                    <SolidColorBrush x:Key="CardInnerBgBrush" Color="#0E0B16" />
+                    <SolidColorBrush x:Key="TagBgBrush" Color="#1E1630" />
+                    <SolidColorBrush x:Key="TagBorderBrush" Color="#7C5CFF" />
+                    <SolidColorBrush x:Key="TagIconBrush" Color="#A78BFA" />
+                    <SolidColorBrush x:Key="TagTextBrush" Color="#E5E7EB" />
+                    <SolidColorBrush x:Key="AvatarFillBrush" Color="#E5E7EB" />
+                    <SolidColorBrush x:Key="HoverBgBrush" Color="#2A2140" />
+                    <SolidColorBrush x:Key="AccentTextBrush" Color="#A78BFA" />
+
+                    <!-- Чаты -->
+                    <LinearGradientBrush x:Key="BubbleMineBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#6D28D9" Offset="0" />
+                        <GradientStop Color="#4C1D95" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="UnreadBadgeBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#8B5CF6" Offset="0" />
+                        <GradientStop Color="#6D28D9" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="BubbleMineTextBrush" Color="#D8CCF5" />
+
+                    <!-- Настройки -->
+                    <SolidColorBrush x:Key="SettingsModalBgBrush" Color="#12101A" />
+                    <SolidColorBrush x:Key="SettingsSideBgBrush" Color="#15111F" />
+                    <SolidColorBrush x:Key="SettingsPanelBgBrush" Color="#171221" />
+                    <SolidColorBrush x:Key="SettingsRowBorderBrush" Color="#221C30" />
+                    <SolidColorBrush x:Key="SwitchTrackBrush" Color="#3A3350" />
+                    <SolidColorBrush x:Key="SwitchTrackHoverBrush" Color="#4A4363" />
+                    <SolidColorBrush x:Key="SwitchKnobBrush" Color="#F3F4F6" />
+                    <SolidColorBrush x:Key="SuccessSoftBrush" Color="#1E2A24" />
+                    <SolidColorBrush x:Key="SuccessCardBrush" Color="#16241F" />
+                    <SolidColorBrush x:Key="SuccessTextBrush" Color="#D1FAE5" />
+                    <SolidColorBrush x:Key="InfoSoftBrush" Color="#1A2433" />
+                    <SolidColorBrush x:Key="WarningBrush" Color="#FBBF24" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
@@ -56,33 +278,32 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FontSize" Value="15" />
     </Style>
-    
-        <Style Selector="Button.nav">
+
+    <Style Selector="Button.nav">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="#9A93AD" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         <Setter Property="Padding" Value="4,8" />
         <Setter Property="CornerRadius" Value="0" />
-        <Setter Property="BorderThickness" Value="0,0,0,2" />
-        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="Medium" />
     </Style>
     <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="#E5E7EB" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="Button.nav.active">
-        <Setter Property="Foreground" Value="White" />
-        <Setter Property="BorderBrush" Value="White" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="Button.nav.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
-        <Style Selector="TextBox.auth">
-        <Setter Property="Background" Value="#241A36" />
-        <Setter Property="Foreground" Value="#F3F4F6" />
-        <Setter Property="BorderBrush" Value="#3A2D52" />
+
+    <Style Selector="TextBox.auth">
+        <Setter Property="Background" Value="{DynamicResource AuthInputBgBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AuthInputBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="10" />
         <Setter Property="MinHeight" Value="46" />
@@ -98,6 +319,6 @@
         <Setter Property="CornerRadius" Value="6" />
     </Style>
     <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="#33FFFFFF" />
+        <Setter Property="Background" Value="{DynamicResource IconHoverBrush}" />
     </Style>
 </Styles>

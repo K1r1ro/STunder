@@ -1,8 +1,10 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Avalonia.Media.Imaging;
 using STunder.Shared;
 
 namespace STunder.Client.ViewModels;
@@ -17,6 +19,7 @@ public partial class ProfileViewModel : ObservableObject
     public ProfileViewModel(UserProfileDto user)
     {
         User = user;
+        _ = LoadAvatarAsync();
 
         // Теги-заглушки
         Tags.Add(new FeedTag("Дизайнер"));
@@ -66,6 +69,17 @@ public partial class ProfileViewModel : ObservableObject
 
     // Ссылка на аватар?
     public bool HasAvatarUrl => !string.IsNullOrWhiteSpace(User.AvatarUrl);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAvatarImage))]
+    private Bitmap? _avatarImage;
+
+    public bool HasAvatarImage => AvatarImage is not null;
+
+    private async Task LoadAvatarAsync()
+    {
+        AvatarImage = await AvatarLoader.LoadAsync(User.AvatarUrl);
+    }
 
     // "О себе" — заглушка до появления поля description в профиле.
     public string AboutText =>

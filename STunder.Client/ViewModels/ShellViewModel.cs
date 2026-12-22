@@ -3,6 +3,9 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using STunder.Client.Services;
+using System.Threading.Tasks;
+using Avalonia.Threading;
+using Avalonia.Media.Imaging;
 using STunder.Shared;
 
 namespace STunder.Client.ViewModels;
@@ -17,8 +20,10 @@ public enum ShellTab
 public partial class ShellViewModel : ObservableObject
 {
     private readonly FeedViewModel _feed;
-    private readonly ChatsViewModel _chats = new();
+    private readonly ChatsViewModel _chats;
     private readonly ProfileViewModel _profile;
+    private readonly DispatcherTimer _healthTimer;
+    private bool _healthChecking;
 
     public ShellViewModel(ApiClient api, TokenStore tokens, UserProfileDto user)
     {
@@ -27,13 +32,19 @@ public partial class ShellViewModel : ObservableObject
         User = user;
         Settings = new SettingsViewModel(user);
         Settings.CloseRequested += () => IsSettingsOpen = false;
-        Settings.LogoutRequested += () => LogoutRequested?.Invoke();
+        Settings.LogoutRequested += () => {StopMonitoring(); LogoutRequested?.Invoke();};
         _profile = new ProfileViewModel(user);
-        _profile.LogoutRequested += () => LogoutRequested?.Invoke();
+        _profile.LogoutRequested += () => {StopMonitoring(); LogoutRequested?.Invoke();};
         _profile.SettingsRequested += () => IsSettingsOpen = true;
+        _chats = new ChatsViewModel(api, user);
         SelectedTab = ShellTab.Feed;
         _feed = new FeedViewModel(api);
         CurrentPage = _feed;
+        _healthTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        _healthTimer.Tick += async (_, _) => await CheckServerAsync();
+        _healthTimer.Start();
+        _ = LoadAvatarAsync();
+        _ = CheckServerAsync();
     }
 
     public ApiClient Api { get; }
@@ -74,6 +85,44 @@ public partial class ShellViewModel : ObservableObject
             ShellTab.Profile => _profile,
             _ => _feed
         };
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsServerOffline))]
+    private bool _isServerOnline = true;
+
+    public bool IsServerOffline => !IsServerOnline;
+
+    private async Task CheckServerAsync()
+    {
+        if (_healthChecking) return;
+        _healthChecking = true;
+        try
+        {
+            IsServerOnline = await Api.IsServerAvailableAsync();
+        }
+        finally
+        {
+            _healthChecking = false;
+        }
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAvatarImage))]
+    private Bitmap? _avatarImage;
+
+    public bool HasAvatarImage => AvatarImage is not null;
+
+    private async Task LoadAvatarAsync()
+    {
+        AvatarImage = await AvatarLoader.LoadAsync(User.AvatarUrl);
+    }
+
+    public void StopMonitoring()
+    {
+        _healthTimer.Stop();
+        _chats.Stop();
+        
     }
 
     [RelayCommand]

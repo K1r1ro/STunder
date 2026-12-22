@@ -1,8 +1,10 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Avalonia.Media.Imaging;
 using STunder.Shared;
 
 namespace STunder.Client.ViewModels;
@@ -22,6 +24,7 @@ public partial class SettingsViewModel : ObservableObject
     public SettingsViewModel(UserProfileDto user)
     {
         User = user;
+        _ = LoadAvatarAsync();
 
         // Навыки-заглушки
         Skills.Add(new FeedTag("Figma"));
@@ -105,6 +108,17 @@ public partial class SettingsViewModel : ObservableObject
     public string JournalIdLine => User.JournalId.ToString();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAvatarImage))]
+    private Bitmap? _avatarImage;
+
+    public bool HasAvatarImage => AvatarImage is not null;
+
+    private async Task LoadAvatarAsync()
+    {
+        AvatarImage = await AvatarLoader.LoadAsync(User.AvatarUrl);
+    }
+
+    [ObservableProperty]
     private string _aboutText = "Дизайнер интерфейсов, 3 курс. Отвечаю за дизайн в команде, люблю сложные продукты и командную работу.";
 
     [ObservableProperty]
@@ -146,6 +160,45 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand] private void SetLightTheme() => SelectedTheme = AppTheme.Light;
     [RelayCommand] private void SetSystemTheme() => SelectedTheme = AppTheme.System;
 
+    // Смена темы
+    partial void OnSelectedThemeChanged(AppTheme value)
+    {
+        var app = Avalonia.Application.Current;
+        if (app is null) return;
+
+        var variant = value switch
+        {
+            AppTheme.Light => Avalonia.Styling.ThemeVariant.Light,
+            AppTheme.System => Avalonia.Styling.ThemeVariant.Default,
+            _ => Avalonia.Styling.ThemeVariant.Dark
+        };
+
+        Avalonia.Controls.Control? root = null;
+        if (app.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+            root = desktop.MainWindow?.Content as Avalonia.Controls.Control;
+
+        if (root is null)
+        {
+            app.RequestedThemeVariant = variant;
+            return;
+        }
+
+        _themeTimer?.Stop();
+        root.Opacity = 0;
+
+        _themeTimer = new Avalonia.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(160)
+        };
+        _themeTimer.Tick += (_, _) =>
+        {
+            _themeTimer!.Stop();
+            app.RequestedThemeVariant = variant;
+            root.Opacity = 1;
+        };
+        _themeTimer.Start();
+    }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCompactScale))]
     [NotifyPropertyChangedFor(nameof(IsMediumScale))]
@@ -162,6 +215,8 @@ public partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty] private bool _reduceAnimations;
     [ObservableProperty] private bool _showTooltips = true;
+
+    private Avalonia.Threading.DispatcherTimer? _themeTimer;
 
     // Заглушки
     [RelayCommand] private void CheckUpdates() { /* TODO: обновления — вне MVP */ }
