@@ -61,6 +61,14 @@ public partial class ApiClient
         return result ?? throw new HttpRequestException("Сервер вернул пустой ответ");
     }
 
+        // POST /api/auth/logout — пометить пользователя офлайн (best-effort).
+    public async Task LogoutAsync(CancellationToken ct = default)
+    {
+        using var request = CreateAuthorizedRequest(HttpMethod.Post, "api/auth/logout");
+        using var response = await _http.SendAsync(request, ct);
+        // Если сервер вернул 401/404 или недоступен — не критично:
+        // выход всё равно должен произойти, токены очистит вызывающий код.
+    }
     public async Task<UserProfileDto> GetMeAsync(CancellationToken ct = default) // Профиль польователя по токену
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "api/me");
