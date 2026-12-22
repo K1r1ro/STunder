@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Avalonia.Media.Imaging;
 using STunder.Client.Services;
 using STunder.Shared;
 
@@ -57,6 +58,18 @@ public partial class FeedViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasEvent))]
     private string _eventLine = string.Empty;
     public bool HasEvent => !string.IsNullOrWhiteSpace(EventLine);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAuthorAvatar))]
+    private Bitmap? _authorAvatarImage;
+
+    public bool HasAuthorAvatar => AuthorAvatarImage is not null;
+
+    private async Task LoadAuthorAvatarAsync(int index, string? url)
+    {
+        var image = await AvatarLoader.LoadAsync(url);
+        if (_index == index) AuthorAvatarImage = image;
+    }
     [ObservableProperty] private bool _canGoBack;
 
     // Пустое состояние
@@ -108,6 +121,7 @@ public partial class FeedViewModel : ObservableObject
             HasCard = false;
             Tags.Clear();
             AuthorName = AuthorGroup = Title = Description = DeadlineLine = EventLine = string.Empty;
+            AuthorAvatarImage = null;
             return;
         }
 
@@ -120,6 +134,8 @@ public partial class FeedViewModel : ObservableObject
             ? $"Срок набора: {d:dd.MM.yyyy}"
             : "Срок набора не указан";
             EventLine=c.EventName ?? string.Empty;
+            AuthorAvatarImage = null;
+            _ = LoadAuthorAvatarAsync(_index, c.AuthorAvatarUrl);
 
         Tags.Clear();
         foreach (var t in c.Tags)

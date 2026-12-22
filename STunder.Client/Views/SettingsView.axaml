@@ -13,14 +13,14 @@
             <Setter Property="Template">
                 <ControlTemplate>
                     <Border x:Name="Track" Width="46" Height="26" CornerRadius="13"
-                            Background="#3A3350" VerticalAlignment="Center">
+                            Background="{DynamicResource SwitchTrackBrush}" VerticalAlignment="Center">
                         <Border.Transitions>
                             <Transitions>
                                 <BrushTransition Property="Background" Duration="0:0:0.18" />
                             </Transitions>
                         </Border.Transitions>
                         <Border x:Name="Knob" Width="20" Height="20" CornerRadius="10"
-                                Background="#F3F4F6" Margin="3"
+                                Background="{DynamicResource SwitchKnobBrush}" Margin="3"
                                 HorizontalAlignment="Left" VerticalAlignment="Center">
                             <Border.Transitions>
                                 <Transitions>
@@ -33,13 +33,13 @@
             </Setter>
 
             <Style Selector="^:pointerover /template/ Border#Track">
-                <Setter Property="Background" Value="#4A4363" />
+                <Setter Property="Background" Value="{DynamicResource SwitchTrackHoverBrush}" />
             </Style>
             <Style Selector="^:checked /template/ Border#Track">
-                <Setter Property="Background" Value="#7C3AED" />
+                <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
             </Style>
             <Style Selector="^:checked:pointerover /template/ Border#Track">
-                <Setter Property="Background" Value="#8B5CF6" />
+                <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
             </Style>
             <Style Selector="^:checked /template/ Border#Knob">
                 <Setter Property="Margin" Value="23,3,3,3" />
@@ -49,63 +49,63 @@
 
     <UserControl.Styles>
         <Style Selector="Border.panel">
-            <Setter Property="Background" Value="#171221" />
-            <Setter Property="BorderBrush" Value="#2A2238" />
+            <Setter Property="Background" Value="{DynamicResource SettingsPanelBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="14" />
             <Setter Property="Padding" Value="6,2" />
         </Style>
         <Style Selector="Border.row">
             <Setter Property="Padding" Value="14,11" />
-            <Setter Property="BorderBrush" Value="#221C30" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsRowBorderBrush}" />
             <Setter Property="BorderThickness" Value="0,0,0,1" />
         </Style>
         <Style Selector="TextBlock.sect">
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="#8B84A0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
             <Setter Property="Margin" Value="4,16,4,6" />
         </Style>
         <Style Selector="TextBlock.title">
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="Foreground" Value="#F3F4F6" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         </Style>
         <Style Selector="TextBlock.desc">
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="#8B84A0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
         <Style Selector="TextBlock.value">
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="Foreground" Value="#E5E7EB" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style Selector="TextBlock.hint">
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="#8B84A0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Margin" Value="4,8,4,0" />
         </Style>
         <Style Selector="Border.pill">
-            <Setter Property="Background" Value="#241A36" />
-            <Setter Property="BorderBrush" Value="#3A2D52" />
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="9,4" />
         </Style>
         <Style Selector="TextBlock.pill">
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="#C9C3DA" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
         </Style>
         <Style Selector="Border.input">
-            <Setter Property="Background" Value="#1E1830" />
-            <Setter Property="BorderBrush" Value="#3A2D52" />
+            <Setter Property="Background" Value="{DynamicResource PanelAltBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="12,10" />
         </Style>
         <Style Selector="Button.setnav">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="#9A93AD" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="CornerRadius" Value="10" />
@@ -115,34 +115,34 @@
             <Setter Property="FontSize" Value="13" />
         </Style>
         <Style Selector="Button.setnav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#1E1830" />
-            <Setter Property="Foreground" Value="#E5E7EB" />
+            <Setter Property="Background" Value="{DynamicResource CardBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         </Style>
         <Style Selector="Button.setnav.active">
-            <Setter Property="Background" Value="#241A36" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderBrush" Value="#6D5DF6" />
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
         </Style>
         <Style Selector="Button.setnav.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#241A36" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         </Style>
         <Style Selector="Button.ghost">
-            <Setter Property="Background" Value="#1E1830" />
-            <Setter Property="Foreground" Value="#E5E7EB" />
-            <Setter Property="BorderBrush" Value="#3A2D52" />
+            <Setter Property="Background" Value="{DynamicResource CardBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="10" />
             <Setter Property="Padding" Value="14,8" />
             <Setter Property="FontSize" Value="12" />
         </Style>
         <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#2A2140" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="{DynamicResource HoverBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         </Style>
         <Style Selector="Button.themecard">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="#2A2238" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="10" />
@@ -150,42 +150,44 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
         <Style Selector="Button.themecard.active">
-            <Setter Property="BorderBrush" Value="#6D5DF6" />
-            <Setter Property="Background" Value="#1E1830" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardBgBrush}" />
         </Style>
         <Style Selector="Button.pillbtn">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="#9A93AD" />
-            <Setter Property="BorderBrush" Value="#3A2D52" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="10,5" />
             <Setter Property="FontSize" Value="11" />
         </Style>
         <Style Selector="Button.pillbtn.active">
-            <Setter Property="Background" Value="#241A36" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderBrush" Value="#6D5DF6" />
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
         </Style>
     </UserControl.Styles>
 
-    <Border Background="#12101A" BorderBrush="#2A2238" BorderThickness="1"
+    <Border Background="{DynamicResource SettingsModalBgBrush}"
+            BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
             CornerRadius="18" Width="960" Height="560"
-            HorizontalAlignment="Center" VerticalAlignment="Center" 
+            HorizontalAlignment="Center" VerticalAlignment="Center"
             ClipToBounds="True">
         <Grid ColumnDefinitions="250,*">
 
             <!-- Левая колонка: меню -->
-            <Border Grid.Column="0" Background="#15111F"
-                    BorderBrush="#2A2238" BorderThickness="0,0,1,0" Padding="16,18">
+            <Border Grid.Column="0" Background="{DynamicResource SettingsSideBgBrush}"
+                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,1,0" Padding="16,18">
                 <Grid RowDefinitions="Auto,*,Auto">
                     <StackPanel Grid.Row="0" Spacing="14">
-                        <TextBlock Text="Настройки" FontSize="18" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Text="Настройки" FontSize="18" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
 
-                        <Border Background="#1E1830" CornerRadius="12" Padding="10">
+                        <Border Background="{DynamicResource CardBgBrush}" CornerRadius="12" Padding="10">
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <Grid VerticalAlignment="Center">
-                                    <Ellipse Width="36" Height="36">
+                                <Grid VerticalAlignment="Center" Width="36" Height="36">
+                                    <Ellipse Width="36" Height="36" IsVisible="{Binding !HasAvatarImage}">
                                         <Ellipse.Fill>
                                             <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
                                                 <GradientStop Color="#7C3AED" Offset="0" />
@@ -194,15 +196,21 @@
                                         </Ellipse.Fill>
                                     </Ellipse>
                                     <TextBlock Text="{Binding Initials}" FontSize="13" FontWeight="Bold"
-                                               Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                               Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               IsVisible="{Binding !HasAvatarImage}" />
+                                    <Border Width="36" Height="36" CornerRadius="18" ClipToBounds="True"
+                                            IsVisible="{Binding HasAvatarImage}">
+                                        <Image Source="{Binding AvatarImage}" Stretch="UniformToFill" />
+                                    </Border>
                                 </Grid>
                                 <StackPanel Spacing="1" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding FullName}" FontSize="12" FontWeight="SemiBold"
-                                               Foreground="White" MaxWidth="140" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding GroupLine}" FontSize="11" Foreground="#9A93AD" />
+                                               Foreground="{DynamicResource TextPrimaryBrush}" MaxWidth="140" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding GroupLine}" FontSize="11"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
                                     <StackPanel Orientation="Horizontal" Spacing="5">
-                                        <Ellipse Width="6" Height="6" Fill="#34D399" VerticalAlignment="Center" />
-                                        <TextBlock Text="в сети" FontSize="11" Foreground="#34D399" />
+                                        <Ellipse Width="6" Height="6" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="в сети" FontSize="11" Foreground="{DynamicResource SuccessBrush}" />
                                     </StackPanel>
                                 </StackPanel>
                             </StackPanel>
@@ -211,32 +219,32 @@
                         <StackPanel Spacing="4">
                             <Button Classes="setnav" Classes.active="{Binding IsProfileSelected}" Command="{Binding ShowProfileCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Width="15" Height="15" Stretch="Uniform" Stroke="#B8B0D0" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Data="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
+                                    <Path Width="15" Height="15" Stretch="Uniform" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Data="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
                                     <TextBlock Text="Профиль" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
                             <Button Classes="setnav" Classes.active="{Binding IsNotificationsSelected}" Command="{Binding ShowNotificationsCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Width="15" Height="15" Stretch="Uniform" Fill="#B8B0D0"
+                                    <Path Width="15" Height="15" Stretch="Uniform" Fill="{DynamicResource TextMutedBrush}"
                                         Data="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
                                     <TextBlock Text="Уведомления" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
                             <Button Classes="setnav" Classes.active="{Binding IsAccountSelected}" Command="{Binding ShowAccountCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Width="15" Height="15" Stretch="Uniform" Stroke="#B8B0D0" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Data="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                    <Path Width="15" Height="15" Stretch="Uniform" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Data="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                                     <TextBlock Text="Аккаунт и сессия" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
                             <Button Classes="setnav" Classes.active="{Binding IsAppearanceSelected}" Command="{Binding ShowAppearanceCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Width="15" Height="15" Stretch="Uniform" Stroke="#B8B0D0" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Data="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+                                    <Path Width="15" Height="15" Stretch="Uniform" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Data="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
                                     <TextBlock Text="Внешний вид" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
                             <Button Classes="setnav" Classes.active="{Binding IsAboutSelected}" Command="{Binding ShowAboutCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Width="15" Height="15" Stretch="Uniform" Stroke="#B8B0D0" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Data="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 16v-4 M12 8h.01" />
+                                    <Path Width="15" Height="15" Stretch="Uniform" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Data="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 16v-4 M12 8h.01" />
                                     <TextBlock Text="О приложении" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
@@ -244,14 +252,17 @@
                     </StackPanel>
 
                     <!-- Статус обновлений внизу меню -->
-                    <Border Grid.Row="2" Background="#16241F" CornerRadius="12" Padding="12,10">
+                    <Border Grid.Row="2" Background="{DynamicResource SuccessCardBrush}" CornerRadius="12" Padding="12,10">
                         <StackPanel Spacing="4">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Ellipse Width="16" Height="16" Fill="#1F3A30" />
-                                <TextBlock Text="Обновления включены" FontSize="11" Foreground="#D1FAE5" VerticalAlignment="Center" />
+                                <Ellipse Width="16" Height="16" Fill="{DynamicResource SuccessBrush}" />
+                                <TextBlock Text="Обновления включены" FontSize="11"
+                                           Foreground="{DynamicResource SuccessTextBrush}" VerticalAlignment="Center" />
                             </StackPanel>
-                            <TextBlock Text="Версия 0.0.1" FontSize="10" Foreground="#6B8F80" Margin="24,0,0,0" />
-                            <TextBlock Text="Проверить обновления" FontSize="11" Foreground="#A78BFA" Margin="24,4,0,0" />
+                            <TextBlock Text="Версия 0.0.1" FontSize="10"
+                                       Foreground="{DynamicResource TextMutedBrush}" Margin="24,0,0,0" />
+                            <TextBlock Text="Проверить обновления" FontSize="11"
+                                       Foreground="{DynamicResource AccentTextBrush}" Margin="24,4,0,0" />
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -261,12 +272,15 @@
             <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="24,20,20,4">
                     <StackPanel Spacing="3">
-                        <TextBlock Text="{Binding SectionTitle}" FontSize="20" FontWeight="Bold" Foreground="White" />
-                        <TextBlock Text="{Binding SectionSubtitle}" FontSize="12" Foreground="#9A93AD" />
+                        <TextBlock Text="{Binding SectionTitle}" FontSize="20" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding SectionSubtitle}" FontSize="12"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
                     </StackPanel>
                     <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top"
                             Command="{Binding CloseCommand}" ToolTip.Tip="Закрыть">
-                        <Path Width="18" Height="18" Stretch="Uniform" Stroke="#C9C3DA" StrokeThickness="1.8"
+                        <Path Width="18" Height="18" Stretch="Uniform"
+                              Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8"
                               StrokeLineCap="Round" Data="M18 6 6 18 M6 6l12 12" />
                     </Button>
                 </Grid>
@@ -278,7 +292,8 @@
                         <StackPanel IsVisible="{Binding IsProfileSelected}" Spacing="0">
                             <Grid ColumnDefinitions="*,Auto" Margin="4,14,4,6">
                                 <TextBlock Text="Основные данные" Classes="sect" Margin="0" />
-                                <TextBlock Grid.Column="1" Text="Только чтение" FontSize="11" Foreground="#6F6884" />
+                                <TextBlock Grid.Column="1" Text="Только чтение" FontSize="11"
+                                           Foreground="{DynamicResource TextFaintBrush}" />
                             </Grid>
                             <Border Classes="panel">
                                 <StackPanel>
@@ -315,7 +330,8 @@
                             <Border Classes="input">
                                 <TextBox Text="{Binding AboutText}" AcceptsReturn="True" TextWrapping="Wrap"
                                          MinHeight="70" Background="Transparent" BorderThickness="0"
-                                         Foreground="#E5E7EB" FontSize="13" Padding="0" />
+                                         PlaceholderForeground="{DynamicResource PlaceholderBrush}"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" Padding="0" />
                             </Border>
 
                             <TextBlock Text="Навыки" Classes="sect" />
@@ -329,9 +345,11 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="vm:FeedTag">
-                                                <Border Background="#241A36" BorderBrush="#3A2D52"
+                                                <Border Background="{DynamicResource AccentSoftBrush}"
+                                                        BorderBrush="{DynamicResource AccentBorderBrush}"
                                                         BorderThickness="1" CornerRadius="8" Padding="10,4">
-                                                    <TextBlock Text="{Binding Name}" FontSize="12" Foreground="#C9C3DA" />
+                                                    <TextBlock Text="{Binding Name}" FontSize="12"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
                                                 </Border>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
@@ -340,8 +358,10 @@
                                         <TextBox Text="{Binding NewTag}" Watermark="Добавить тег" Width="170"
                                                  MinHeight="32" FontSize="12" Padding="10,0"
                                                  VerticalContentAlignment="Center"
-                                                 Background="#171221" Foreground="#E5E7EB"
-                                                 BorderBrush="#3A2D52" CornerRadius="8" />
+                                                 PlaceholderForeground="{DynamicResource PlaceholderBrush}"
+                                                 Background="{DynamicResource InputBgBrush}"
+                                                 Foreground="{DynamicResource TextPrimaryBrush}"
+                                                 BorderBrush="{DynamicResource AccentBorderBrush}" CornerRadius="8" />
                                         <Button Classes="ghost" Padding="10,5" Content="✓"
                                                 Command="{Binding AddTagCommand}" />
                                     </StackPanel>
@@ -354,14 +374,14 @@
                             <Grid ColumnDefinitions="*,Auto" Margin="4,14,4,6">
                                 <TextBlock Text="Уведомления" Classes="sect" Margin="0" />
                                 <TextBlock Grid.Column="1" Text="{Binding NotificationsSummary}"
-                                           FontSize="11" Foreground="#8B84A0" />
+                                           FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
                             </Grid>
                             <Border Classes="panel">
                                 <StackPanel>
                                     <Border Classes="row">
                                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                            <Border Width="34" Height="34" CornerRadius="10" Background="#2A2140" VerticalAlignment="Center">
-                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="#FBBF24" StrokeThickness="1.6"
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource HoverBgBrush}" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.6"
                                                       StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       Data="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
                                             </Border>
@@ -374,8 +394,8 @@
                                     </Border>
                                     <Border Classes="row">
                                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                            <Border Width="34" Height="34" CornerRadius="10" Background="#1E2A24" VerticalAlignment="Center">
-                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="#34D399" StrokeThickness="1.6"
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource SuccessSoftBrush}" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource SuccessBrush}" StrokeThickness="1.6"
                                                       StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       Data="M20 6 9 17l-5-5" />
                                             </Border>
@@ -388,8 +408,8 @@
                                     </Border>
                                     <Border Classes="row">
                                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                            <Border Width="34" Height="34" CornerRadius="10" Background="#2A2140" VerticalAlignment="Center">
-                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="#A78BFA" StrokeThickness="1.6"
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource HoverBgBrush}" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.6"
                                                       StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       Data="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                                             </Border>
@@ -402,8 +422,8 @@
                                     </Border>
                                     <Border Classes="row" BorderThickness="0">
                                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                            <Border Width="34" Height="34" CornerRadius="10" Background="#1A2433" VerticalAlignment="Center">
-                                                <Path Width="16" Height="16" Stretch="Uniform" Fill="#A78BFA"
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource InfoSoftBrush}" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource AccentTextBrush}"
                                                     Data="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
                                             </Border>
                                             <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
@@ -421,8 +441,8 @@
                                 <StackPanel>
                                     <Border Classes="row">
                                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                            <Border Width="34" Height="34" CornerRadius="10" Background="#2A2140" VerticalAlignment="Center">
-                                                <Path Width="16" Height="16" Stretch="Uniform" Fill="#A78BFA"
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource HoverBgBrush}" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource AccentTextBrush}"
                                                     Data="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
                                             </Border>
                                             <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
@@ -436,8 +456,8 @@
                                     </Border>
                                     <Border Classes="row" BorderThickness="0">
                                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                            <Border Width="34" Height="34" CornerRadius="10" Background="#1E1830" VerticalAlignment="Center">
-                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="#8B84A0" StrokeThickness="1.6"
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource CardBgBrush}" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6"
                                                       StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       Data="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
                                             </Border>
@@ -478,14 +498,15 @@
 
                             <Grid ColumnDefinitions="*,Auto" Margin="4,16,4,6">
                                 <TextBlock Text="Активные сессии" Classes="sect" Margin="0" />
-                                <TextBlock Grid.Column="1" Text="1 устройство" FontSize="11" Foreground="#8B84A0" />
+                                <TextBlock Grid.Column="1" Text="1 устройство" FontSize="11"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
                             </Grid>
                             <Border Classes="panel">
                                 <StackPanel>
                                     <Border Classes="row">
                                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                            <Border Width="34" Height="34" CornerRadius="10" Background="#2A2140" VerticalAlignment="Center">
-                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="#A78BFA" StrokeThickness="1.6"
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource HoverBgBrush}" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.6"
                                                       StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       Data="M2 4h20v12H2z M8 20h8 M12 16v4" />
                                             </Border>
@@ -500,8 +521,8 @@
                                     </Border>
                                     <Border Classes="row" BorderThickness="0">
                                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                            <Border Width="34" Height="34" CornerRadius="10" Background="#1E1830" VerticalAlignment="Center">
-                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="#8B84A0" StrokeThickness="1.6"
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource CardBgBrush}" VerticalAlignment="Center">
+                                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6"
                                                       StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       Data="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M12 18h.01" />
                                             </Border>
@@ -521,7 +542,7 @@
                         <!-- Внешний вид -->
                         <StackPanel IsVisible="{Binding IsAppearanceSelected}" Spacing="0">
                             <TextBlock Text="Тема" Classes="sect" />
-                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                            <Grid x:Name="ThemeGrid" ColumnDefinitions="*,*,*" ColumnSpacing="12">
                                 <Button Grid.Column="0" Classes="themecard" Classes.active="{Binding IsDarkTheme}"
                                         Command="{Binding SetDarkThemeCommand}">
                                     <StackPanel Spacing="8">
@@ -532,8 +553,8 @@
                                             </StackPanel>
                                         </Border>
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Ellipse Width="12" Height="12" Fill="#7C3AED" VerticalAlignment="Center" />
-                                            <TextBlock Text="Тёмная" FontSize="12" Foreground="#E5E7EB" />
+                                            <Ellipse x:Name="DarkDot" Width="12" Height="12" Opacity="0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Тёмная" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Button>
@@ -547,8 +568,8 @@
                                             </StackPanel>
                                         </Border>
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Ellipse Width="12" Height="12" Fill="#E5E7EB" VerticalAlignment="Center" />
-                                            <TextBlock Text="Светлая" FontSize="12" Foreground="#E5E7EB" />
+                                            <Ellipse x:Name="LightDot" Width="12" Height="12" Opacity="0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Светлая" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Button>
@@ -566,11 +587,24 @@
                                                     HorizontalAlignment="Left" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Ellipse Width="12" Height="12" Fill="#8B84A0" VerticalAlignment="Center" />
-                                            <TextBlock Text="Системная" FontSize="12" Foreground="#E5E7EB" />
+                                            <Ellipse x:Name="SystemDot" Width="12" Height="12" Opacity="0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Системная" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Button>
+
+                                <!-- Бегущий индикатор выбранной темы -->
+                                <Ellipse x:Name="ThemeDot" Grid.ColumnSpan="3"
+                                        Width="12" Height="12"
+                                        Fill="{DynamicResource AccentBrush}"
+                                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                                        IsHitTestVisible="False" IsVisible="False">
+                                    <Ellipse.Transitions>
+                                        <Transitions>
+                                            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.25" Easing="CubicEaseOut" />
+                                        </Transitions>
+                                    </Ellipse.Transitions>
+                                </Ellipse>
                             </Grid>
                             <TextBlock Classes="hint" Text="Тема применяется ко всему интерфейсу сразу." />
 
@@ -642,11 +676,13 @@
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                        <TextBlock Text="STunder" FontSize="16" FontWeight="Bold" Foreground="White" />
+                                        <TextBlock Text="STunder" FontSize="16" FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
                                         <TextBlock Text="Версия 0.0.1" Classes="desc" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center">
-                                        <TextBlock Text="Авто обновление включено" FontSize="11" Foreground="#8B84A0"
+                                        <TextBlock Text="Авто обновление включено" FontSize="11"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
                                                    HorizontalAlignment="Right" />
                                         <Button Classes="ghost" Command="{Binding CheckUpdatesCommand}">
                                             <TextBlock Text="→ Проверить обновления" FontSize="12" />
@@ -655,7 +691,7 @@
                                 </Grid>
                             </Border>
                             <TextBlock Text="✓ Все последние версии — проверено сегодня"
-                                       FontSize="11" Foreground="#34D399" Margin="4,8,0,0" />
+                                       FontSize="11" Foreground="{DynamicResource SuccessBrush}" Margin="4,8,0,0" />
 
                             <TextBlock Text="Поддержка и документы" Classes="sect" />
                             <Border Classes="panel">
@@ -666,7 +702,8 @@
                                                 <TextBlock Text="Поддержка" Classes="title" />
                                                 <TextBlock Text="Напишите в поддержку STunder" Classes="desc" />
                                             </StackPanel>
-                                            <TextBlock Grid.Column="1" Text="→" Foreground="#8B84A0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="→"
+                                                       Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                                         </Grid>
                                     </Border>
                                     <Border Classes="row">
@@ -675,7 +712,8 @@
                                                 <TextBlock Text="Политика конфиденциальности" Classes="title" />
                                                 <TextBlock Text="Как мы обрабатываем и храним данные" Classes="desc" />
                                             </StackPanel>
-                                            <TextBlock Grid.Column="1" Text="→" Foreground="#8B84A0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="→"
+                                                       Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                                         </Grid>
                                     </Border>
                                     <Border Classes="row" BorderThickness="0">
@@ -684,7 +722,8 @@
                                                 <TextBlock Text="Пользовательское соглашение" Classes="title" />
                                                 <TextBlock Text="Правила использования платформы" Classes="desc" />
                                             </StackPanel>
-                                            <TextBlock Grid.Column="1" Text="→" Foreground="#8B84A0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="→"
+                                                       Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                                         </Grid>
                                     </Border>
                                 </StackPanel>
@@ -706,14 +745,16 @@
                                 </Border>
                             </Border>
                             <TextBlock Text="© 2026 STunder — Студенческая платформа"
-                                       FontSize="11" Foreground="#6F6884" HorizontalAlignment="Center" Margin="0,18,0,0" />
+                                       FontSize="11" Foreground="{DynamicResource TextFaintBrush}"
+                                       HorizontalAlignment="Center" Margin="0,18,0,0" />
                         </StackPanel>
 
                     </Grid>
                 </ScrollViewer>
 
                 <!-- Нижняя панель -->
-                <Border Grid.Row="2" BorderBrush="#2A2238" BorderThickness="0,1,0,0" Padding="24,14">
+                <Border Grid.Row="2" BorderBrush="{DynamicResource CardBorderBrush}"
+                        BorderThickness="0,1,0,0" Padding="24,14">
                     <Grid ColumnDefinitions="Auto,*,Auto">
                         <Button Grid.Column="0" Classes="ghost" Content="← Выйти из аккаунта"
                                 Command="{Binding LogoutCommand}"
