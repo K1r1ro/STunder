@@ -63,7 +63,7 @@
             <Border Grid.Column="0" Classes="card" VerticalAlignment="Top">
                 <StackPanel Spacing="16">
 
-                    <!-- Аватар + «Настройки» в правом верхнем углу -->
+                    <!-- Аватар + "Настройки" -->
                     <Grid ColumnDefinitions="Auto,*,Auto">
                         <Grid Grid.Column="0" HorizontalAlignment="Left">
                             <Ellipse Width="96" Height="96">
