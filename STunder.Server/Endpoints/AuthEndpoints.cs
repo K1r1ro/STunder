@@ -34,7 +34,9 @@ internal static class AuthEndpoints
                     Group: info.GroupName,
                     Cohort: info.StreamName,
                     Branch: session.CityData?.Prefix,
-                    AvatarUrl: info.Photo);
+                    AvatarUrl: info.Photo,
+                    Description: null,          // «О себе» живёт только в БД
+                    Tags: Array.Empty<string>()); // навыки живут только в БД
                 
                 var user = await db.Users.FirstOrDefaultAsync(u => u.UserJournalId == profile.JournalId, ct); // ищем пользователя в бд
                 
@@ -70,9 +72,30 @@ internal static class AuthEndpoints
 
                 await db.SaveChangesAsync(ct); // сохроняем в бд 
 
+                // Ответ клиенту собираем из БД: к журнальным полям добавляются данные приложения
+                // («О себе» и навыки), которых в журнале нет.
+                var tags = await db.UserTags
+                    .Where(ut => ut.UserId == user.Id)
+                    .Select(ut => ut.Tag.NameTag)
+                    .ToListAsync(ct);
 
-                var token = jwt.Issue(profile, DateTime.UtcNow);
-                return Results.Ok(new LoginResponse(token, profile));
+                var dbProfile = new UserProfileDto(
+                    JournalId: user.UserJournalId,
+                    LastName: user.LastName,
+                    FirstName: user.FirstName,
+                    MiddleName: user.MiddleName,
+                    Gender: user.Gender,
+                    Age: user.Age,
+                    BirthDate: user.BirthDate is { } birth ? DateOnly.FromDateTime(birth) : null,
+                    Group: user.Group,
+                    Cohort: user.Cohort,
+                    Branch: user.Branch,
+                    AvatarUrl: user.AvatarUrl,
+                    Description: user.Description,
+                    Tags: tags);
+
+                var token = jwt.Issue(dbProfile, DateTime.UtcNow);
+                return Results.Ok(new LoginResponse(token, dbProfile));
             }
             catch (JournalCredentialsException) // неверный пароль или логин
             {
@@ -107,6 +130,12 @@ internal static class AuthEndpoints
             if (dbUser is null)
                 return Results.NotFound();
 
+            var tags = await db.UserTags
+                .AsNoTracking()
+                .Where(ut => ut.UserId == dbUser.Id)
+                .Select(ut => ut.Tag.NameTag)
+                .ToListAsync(ct);
+
             var profile = new UserProfileDto( // Собираем профиль из полей бд
                 JournalId: dbUser.UserJournalId,
                 LastName: dbUser.LastName,
@@ -118,7 +147,9 @@ internal static class AuthEndpoints
                 Group: dbUser.Group,
                 Cohort: dbUser.Cohort,
                 Branch: dbUser.Branch,
-                AvatarUrl: dbUser.AvatarUrl);
+                AvatarUrl: dbUser.AvatarUrl,
+                Description: dbUser.Description,
+                Tags: tags);
 
             return Results.Ok(profile);
         }).RequireAuthorization();

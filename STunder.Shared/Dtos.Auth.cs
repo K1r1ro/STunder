@@ -14,6 +14,8 @@ public sealed record UserProfileDto(
     string? Group,
     string? Cohort,
     string? Branch,    //  city_data.prefix из журнала, в БД — branch
-    string? AvatarUrl); //  photo из журнала, в БД — avatar_url
+    string? AvatarUrl, //  photo из журнала, в БД — avatar_url
+    string? Description,             // «О себе» — хранится только в БД
+    IReadOnlyList<string> Tags);     // навыки — UserTags → Tag.NameTag
 
 public sealed record LoginResponse(string AccessToken, UserProfileDto User); //то, что сервер возвращает
