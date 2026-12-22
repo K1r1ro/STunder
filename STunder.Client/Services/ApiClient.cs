@@ -61,6 +61,22 @@ public partial class ApiClient
         return result ?? throw new HttpRequestException("Сервер вернул пустой ответ");
     }
 
+    // GET /health — проверка, жив ли сервер. Токен не нужен.
+    public async Task<bool> IsServerAvailableAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(5));
+
+            using var response = await _http.GetAsync("health", ct);
+            return response.IsSuccessStatusCode;
+        }
+        catch
+        {
+            return false; // сервер выключен, нет сети, таймаут
+        }
+    }
         // POST /api/auth/logout — пометить пользователя офлайн (best-effort).
     public async Task LogoutAsync(CancellationToken ct = default)
     {
