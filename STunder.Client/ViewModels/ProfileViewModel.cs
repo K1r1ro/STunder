@@ -7,43 +7,41 @@ using STunder.Shared;
 
 namespace STunder.Client.ViewModels;
 
-// Одна строка в списке «Мои анкеты». Пока заглушка, позже — DTO с сервера.
+// Заглушка
 public sealed record MyQuestionnaire(string Title, string Status, string Responses);
 
-// ViewModel экрана «Профиль»: показывает данные вошедшего пользователя,
-// его теги, статистику и список своих анкет (пока на локальных заглушках).
+// Экран "Профиль" заглушки
 public partial class ProfileViewModel : ObservableObject
 {
-    // Профиль приходит из App.axaml.cs (результат входа/GET /api/me).
+    // Профиль из App.Axaml
     public ProfileViewModel(UserProfileDto user)
     {
         User = user;
 
-        // Теги-заглушки: в UserProfileDto их пока нет, появятся вместе с API.
+        // Теги-заглушки
         Tags.Add(new FeedTag("Дизайнер"));
         Tags.Add(new FeedTag("Программист"));
         Tags.Add(new FeedTag("UI/UX"));
 
-        // Анкеты-заглушки: список своих анкет.
+        // Анкеты-заглушки
         Questionnaires.Add(new MyQuestionnaire("Клиент для расписания", "Открыта", "3 отклика"));
 
-        // Статистика-заглушка до появления /api/me/stats.
+        // Статистика-заглушка
         ResponsesCount = 3;
         MatchesCount = 1;
     }
 
     public UserProfileDto User { get; }
 
-    // Событие для ShellViewModel: пользователь нажал «Выйти».
-    // Сама VM не знает про окна и навигацию.
+    // Событие пользователь нажал "Выйти"
     public event Action? LogoutRequested;
 
-    // ФИО одной строкой, пустые части (отчество) пропускаются.
+    // ФИО одной
     public string FullName => string.Join(" ",
         new[] { User.LastName, User.FirstName, User.MiddleName }
             .Where(p => !string.IsNullOrWhiteSpace(p)));
 
-    // Инициалы для круга-аватара: первые буквы фамилии и имени.
+    // Если авы нет
     public string Initials
     {
         get
@@ -57,41 +55,41 @@ public partial class ProfileViewModel : ObservableObject
         }
     }
 
-    // Группа и филиал через точку; пустые значения не выводятся.
+    // Группа и филиал через точку
     public string GroupLine => string.Join(" · ",
         new[] { User.Group, User.Branch }
             .Where(p => !string.IsNullOrWhiteSpace(p)));
 
-    // Возраст и когорта (если пришли из журнала).
+    // Возраст и поток
     public string AgeLine => User.Age is > 0 ? $"Возраст: {User.Age}" : string.Empty;
     public string CohortLine => string.IsNullOrWhiteSpace(User.Cohort) ? string.Empty : $"Поток: {User.Cohort}";
 
-    // Есть ли ссылка на аватар (картинку пока не грузим, показываем инициалы).
+    // Ссылка на аватар?
     public bool HasAvatarUrl => !string.IsNullOrWhiteSpace(User.AvatarUrl);
 
-    // «О себе» — заглушка до появления поля description в профиле.
+    // "О себе" — заглушка до появления поля description в профиле.
     public string AboutText =>
         "Студент, участвую в хакатонах. Ищу команду для проектов по веб-разработке и дизайну интерфейсов.";
 
-    // Теги и список анкет. ObservableCollection — UI обновляется сам.
+    // Теги и список анкет
     public ObservableCollection<FeedTag> Tags { get; } = new();
     public ObservableCollection<MyQuestionnaire> Questionnaires { get; } = new();
 
-    // Есть ли анкеты: для пустого состояния в правой колонке.
+    // Анкеты? для пустого состояния в правой колонке
     public bool HasQuestionnaires => Questionnaires.Count > 0;
     public bool IsEmptyQuestionnaires => !HasQuestionnaires;
 
-    // Статистика (числа-заглушки).
+    // Статистика (заглушки)
     public int ResponsesCount { get; }
     public int MatchesCount { get; }
     public int QuestionnairesCount => Questionnaires.Count;
 
-    // «Открыть настройки»
+    // "Открыть настройки"
     public event Action? SettingsRequested;
     [RelayCommand]
     private void OpenSettings() => SettingsRequested?.Invoke();
 
-    // «Создать анкету» — следующий экран (редактор анкеты), пока заглушка.
+    // "Создать анкету" заглушка
     [RelayCommand]
     private void CreateQuestionnaire()
     {
@@ -104,7 +102,7 @@ public partial class ProfileViewModel : ObservableObject
         // TODO: открыть редактор анкеты с данными item
     }
 
-    // «Выйти»: сообщаем наверх, дальше App чистит токен и показывает вход.
+    // "Выйти" App чистит токен и показывает вход
     [RelayCommand]
     private void Logout() => LogoutRequested?.Invoke();
 }

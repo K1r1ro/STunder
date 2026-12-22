@@ -9,33 +9,32 @@ using STunder.Shared;
 
 namespace STunder.Client.ViewModels;
 
-// Тег анкеты для отображения в карточке.
+// Тег анкеты для отображения в карточке
 public sealed record FeedTag(string Name);
 
-// ViewModel экрана «Анкеты»: грузит ленту с GET /api/feed и листает карточки.
-// Отклик/скип пока только листают локально — эндпоинтов на сервере ещё нет.
+// Экран «Анкеты»: грузит ленту с GET /api/feed и листает карточки
 public partial class FeedViewModel : ObservableObject
 {
     private readonly ApiClient _api;
 
-    // Карточки, пришедшие с сервера, и индекс текущей.
+    // Карточки, пришедшие с сервера, и индекс текущей
     private IReadOnlyList<FeedCardDto> _cards = new List<FeedCardDto>();
     private int _index;
 
     public FeedViewModel(ApiClient api)
     {
         _api = api;
-        _ = LoadAsync(); // загрузка при создании страницы (внутри все ошибки ловятся)
+        _ = LoadAsync();
     }
 
     public ObservableCollection<FeedTag> Tags { get; } = new();
 
-    // Идёт запрос ленты.
+    // Запрос ленты
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     private bool _isLoading;
 
-    // Текст ошибки загрузки; null — ошибки нет.
+    // Текст ошибки, null
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
@@ -43,7 +42,7 @@ public partial class FeedViewModel : ObservableObject
 
     public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
 
-    // Есть ли что показывать: true — карточка и боковые зоны видимы.
+    // Ели анкета есть true, нету ну нету
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     private bool _hasCard;
@@ -60,14 +59,14 @@ public partial class FeedViewModel : ObservableObject
     public bool HasEvent => !string.IsNullOrWhiteSpace(EventLine);
     [ObservableProperty] private bool _canGoBack;
 
-    // Пустое состояние — только когда загрузка завершена без ошибки и карточек нет.
+    // Пустое состояние
     public bool IsEmpty => !IsLoading && !HasError && !HasCard;
 
-    // Кнопка «Повторить» на экране ошибки.
+    // Кнопка "Повторить" на экране ошибки.
     [RelayCommand]
     private async Task Retry() => await LoadAsync();
 
-    // Загрузка ленты с сервера.
+    // Загрузка ленты
     private async Task LoadAsync()
     {
         IsLoading = true;
@@ -81,7 +80,7 @@ public partial class FeedViewModel : ObservableObject
         }
         catch (UnauthorizedAccessException)
         {
-            // 401: токен истёк — нужно войти заново.
+            // 401 - токен истёк
             _cards = Array.Empty<FeedCardDto>();
             _index = 0;
             ShowCurrent();
@@ -101,7 +100,7 @@ public partial class FeedViewModel : ObservableObject
         }
     }
 
-    // Показывает карточку по _index или включает пустое состояние.
+    // карточка по _index или пустое состояние.
     private void ShowCurrent()
     {
         if (_index < 0 || _index >= _cards.Count)
@@ -137,11 +136,11 @@ public partial class FeedViewModel : ObservableObject
         ShowCurrent();
     }
 
-    // «Откликнуться». Пока листает вперёд; позже — POST /api/feed/{id}/respond.
+    // "Откликнуться" - загрушка
     [RelayCommand]
     private async Task Respond() => await DecideAsync("like");
 
-    // «Скип». Пока листает вперёд; позже — POST /api/feed/{id}/skip.
+    // "Скип" - заглушка
     [RelayCommand]
     private async Task Skip() => await DecideAsync("skip");
 
@@ -169,7 +168,7 @@ public partial class FeedViewModel : ObservableObject
         }
     }
 
-    // Вернуться назад на последнюю карточку.
+    // Вернуться назад на последнюю карточку
     [RelayCommand]
     private void Back()
     {
