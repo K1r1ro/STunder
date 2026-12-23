@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using STunder.Data.Data;
 using STunder.Data.Models;
@@ -11,6 +12,7 @@ internal static class ChatsEndpoints
     private const int DefaultMessagesLimit = 50;
     private const int MaxMessagesLimit = 100;
     private const int MaxMessageLength = 2000;
+    private const int MaxMessageNotificationLength = 80; // сколько символов сообщения показываем в уведомлении
 
     public static IEndpointRouteBuilder MapChatsEndpoints(this IEndpointRouteBuilder app)
     {
@@ -207,6 +209,41 @@ internal static class ChatsEndpoints
             var group = await db.Groups.FirstAsync(g => g.Id == chatId, ct);
             group.LastMessageId = message.Id;
             await db.SaveChangesAsync(ct);
+
+            // «Новое сообщение»: уведомляем остальных участников чата, отправителю не шлём.
+            var memberIds = await db.GroupMembers
+                .AsNoTracking()
+                .Where(m => m.GroupId == chatId && m.UserId != user.Id)
+                .Select(m => m.UserId)
+                .ToListAsync(ct);
+
+            if (memberIds.Count > 0)
+            {
+                var senderName = FormatName(user.LastName, user.FirstName);
+                var snippet = message.Text.Length <= MaxMessageNotificationLength
+                    ? message.Text
+                    : message.Text[..MaxMessageNotificationLength] + "…";
+
+                foreach (var memberId in memberIds)
+                {
+                    db.Notifications.Add(new Notification
+                    {
+                        UserId = memberId,
+                        Type = false,
+                        IsRead = false,
+                        CreatedAt = DateTime.UtcNow,
+                        Payload = JsonSerializer.Serialize(new
+                        {
+                            kind = "message",
+                            text = $"{senderName}: «{snippet}»",
+                            chatId = chatId,
+                            chatTitle = group.Title
+                        })
+                    });
+                }
+
+                await db.SaveChangesAsync(ct);
+            }
 
             var dto = new MessageDto(
                 Id: message.Id,
