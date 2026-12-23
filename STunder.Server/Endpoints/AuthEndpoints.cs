@@ -9,6 +9,9 @@ namespace STunder.Server.Endpoints;
 
 internal static class AuthEndpoints
 {
+    private const int MaxProfileDescriptionLength = 500; // Users.description
+    private const int MaxTagLength = 50;                  // Tags.name_tag
+
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
     {   
         app.MapPost("/api/auth/login", async (LoginRequest request, JournalClient journal, JwtIssuer jwt, AppDbContext db, CancellationToken ct) =>//регистрация
@@ -150,6 +153,98 @@ internal static class AuthEndpoints
                 AvatarUrl: dbUser.AvatarUrl,
                 Description: dbUser.Description,
                 Tags: tags);
+
+            return Results.Ok(profile);
+        }).RequireAuthorization();
+
+        // PUT /api/me — редактирование «О себе» и навыков текущего пользователя.
+        app.MapPut("/api/me", async (
+            UpdateProfileRequest request,
+            ClaimsPrincipal principal,
+            AppDbContext db,
+            CancellationToken ct) =>
+        {
+            var journalId = long.TryParse(principal.FindFirstValue("sub"), out var id) ? id : 0;
+
+            // Без AsNoTracking — пользователя нужно изменить и сохранить.
+            var dbUser = await db.Users
+                .FirstOrDefaultAsync(u => u.UserJournalId == journalId, ct);
+
+            if (dbUser is null)
+                return Results.Unauthorized();
+
+            // «О себе»: обрезаем пробелы, пустое превращаем в null.
+            var description = string.IsNullOrWhiteSpace(request.Description)
+                ? null
+                : request.Description.Trim();
+
+            if (description is not null && description.Length > MaxProfileDescriptionLength)
+                return Results.BadRequest(new { error = $"Описание не должно быть длиннее {MaxProfileDescriptionLength} символов" });
+
+            // Навыки: чистим от пустых, убираем дубли, проверяем длину.
+            var tagNames = (request.Tags ?? Array.Empty<string>())
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .Select(t => t.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (tagNames.Any(t => t.Length > MaxTagLength))
+                return Results.BadRequest(new { error = $"Название навыка не должно быть длиннее {MaxTagLength} символов" });
+
+            dbUser.Description = description;
+
+            // Находим существующие теги или создаём новые (как при создании анкеты).
+            var desiredTags = tagNames.Count == 0
+                ? new List<Tag>()
+                : QuestionnaireScenario.GetOrCreateTags(db, tagNames)
+                    .GroupBy(t => t.NameTag, StringComparer.OrdinalIgnoreCase)
+                    .Select(g => g.First())
+                    .ToList();
+
+            var existingLinks = await db.UserTags
+                .Where(ut => ut.UserId == dbUser.Id)
+                .ToListAsync(ct);
+
+            var desiredIds = desiredTags.Where(t => t.Id != 0).Select(t => t.Id).ToHashSet();
+
+            // Убираем связи с навыками, которых больше нет в профиле.
+            foreach (var link in existingLinks.Where(ut => !desiredIds.Contains(ut.TagId)).ToList())
+                db.UserTags.Remove(link);
+
+            // Добавляем недостающие связи (у новых Tag Id ещё 0).
+            var existingIds = existingLinks
+                .Where(ut => desiredIds.Contains(ut.TagId))
+                .Select(ut => ut.TagId)
+                .ToHashSet();
+
+            foreach (var tag in desiredTags)
+            {
+                if (tag.Id != 0 && existingIds.Contains(tag.Id))
+                    continue;
+
+                db.UserTags.Add(new UserTag
+                {
+                    User = dbUser,
+                    Tag = tag
+                });
+            }
+
+            await db.SaveChangesAsync(ct);
+
+            var profile = new UserProfileDto(
+                JournalId: dbUser.UserJournalId,
+                LastName: dbUser.LastName,
+                FirstName: dbUser.FirstName,
+                MiddleName: dbUser.MiddleName,
+                Gender: dbUser.Gender,
+                Age: dbUser.Age,
+                BirthDate: dbUser.BirthDate is { } birth ? DateOnly.FromDateTime(birth) : null,
+                Group: dbUser.Group,
+                Cohort: dbUser.Cohort,
+                Branch: dbUser.Branch,
+                AvatarUrl: dbUser.AvatarUrl,
+                Description: dbUser.Description,
+                Tags: desiredTags.Select(t => t.NameTag).ToList());
 
             return Results.Ok(profile);
         }).RequireAuthorization();

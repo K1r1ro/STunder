@@ -18,4 +18,11 @@ public sealed record UserProfileDto(
     string? Description,             // «О себе» — хранится только в БД
     IReadOnlyList<string> Tags);     // навыки — UserTags → Tag.NameTag
 
+// Запрос на редактирование профиля: PUT /api/me.
+// Меняются только поля приложения — «О себе» и навыки.
+// Теги передаются названиями: существующие переиспользуются, новые создаются.
+public sealed record UpdateProfileRequest(
+    string? Description,
+    IReadOnlyList<string>? Tags);
+
 public sealed record LoginResponse(string AccessToken, UserProfileDto User); //то, что сервер возвращает
