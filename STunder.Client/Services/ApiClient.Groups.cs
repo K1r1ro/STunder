@@ -36,6 +36,35 @@ public partial class ApiClient
         return created ?? throw new HttpRequestException("Сервер вернул пустой ответ");
     }
 
+    // PUT /api/questionnaires/{id} — отредактировать свою анкету.
+    public async Task<QuestionnaireDto> UpdateQuestionnaireAsync(
+        int id,
+        UpdateQuestionnaireRequest request,
+        CancellationToken ct = default)
+    {
+        using var httpRequest = CreateAuthorizedRequest(HttpMethod.Put, $"api/questionnaires/{id}");
+        httpRequest.Content = JsonContent.Create(request);
+
+        using var response = await _http.SendAsync(httpRequest, ct);
+
+        if (response.StatusCode == HttpStatusCode.Unauthorized) // 401 — токен истёк или невалиден
+            throw new UnauthorizedAccessException("Сессия истекла, войдите заново");
+
+        if (response.StatusCode == HttpStatusCode.NotFound) // 404 — анкеты нет или она не твоя
+            throw new HttpRequestException("Анкета не найдена или недоступна");
+
+        if (response.StatusCode == HttpStatusCode.BadRequest) // 400 — сервер отклонил поля
+        {
+            var body = await response.Content.ReadAsStringAsync(ct);
+            throw new HttpRequestException($"Сервер отклонил анкету: {body}");
+        }
+
+        response.EnsureSuccessStatusCode();
+
+        var updated = await response.Content.ReadFromJsonAsync<QuestionnaireDto>(ct);
+        return updated ?? throw new HttpRequestException("Сервер вернул пустой ответ");
+    }
+
     // GET /api/questionnaires/my — анкеты текущего пользователя.
     public async Task<IReadOnlyList<QuestionnaireDto>> GetMyQuestionnairesAsync(
         CancellationToken ct = default)

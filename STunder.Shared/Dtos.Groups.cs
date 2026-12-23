@@ -9,7 +9,16 @@ public sealed record CreateQuestionnaireRequest(
     string? EventName,
     IReadOnlyList<string>? Tags);
 
-// Анкета в ответах сервера (создание и список «Мои анкеты»).
+// Запрос на редактирование анкеты: PUT /api/questionnaires/{id}.
+public sealed record UpdateQuestionnaireRequest(
+    string Title,
+    string? Description,
+    DateOnly? Deadline,
+    string? EventName,
+    string Status,                 // open / closed
+    IReadOnlyList<string>? Tags);
+
+// Анкета в ответах сервера (создание, редактирование и список «Мои анкеты»).
 public sealed record QuestionnaireDto(
     int Id,
     string Title,
