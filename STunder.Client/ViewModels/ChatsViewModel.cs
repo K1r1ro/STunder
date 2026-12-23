@@ -280,6 +280,18 @@ public partial class ChatsViewModel : ObservableObject
     // Остановить опрос (при выходе из аккаунта).
     public void Stop() => _timer.Stop();
 
+    public async Task OpenChatAsync(int chatId)
+    {
+        var chat = Chats.FirstOrDefault(c => c.Id == chatId);
+        if (chat is null)
+        {
+            await RefreshChatsAsync();
+            chat = Chats.FirstOrDefault(c => c.Id == chatId);
+        }
+        if (chat is not null)
+            await SelectChatAsync(chat);
+    }
+
     private async Task InitializeAsync()
     {
         await RefreshChatsAsync();

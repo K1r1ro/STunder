@@ -140,6 +140,17 @@
             <Setter Property="Background" Value="{DynamicResource HoverBgBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         </Style>
+        <Style Selector="Button.tagremove">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.tagremove:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBgBrush}" />
+        </Style>
         <Style Selector="Button.themecard">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
@@ -324,14 +335,15 @@
                                 </StackPanel>
                             </Border>
                             <TextBlock Classes="hint"
-                                       Text="Профиль заполняется на платформе Journal и синхронизируется автоматически." />
+                                       Text="Имя, филиал и группа синхронизируются с Journal. «О себе» и навыки сохраняются в приложении." />
 
                             <TextBlock Text="О себе" Classes="sect" />
                             <Border Classes="input">
                                 <TextBox Text="{Binding AboutText}" AcceptsReturn="True" TextWrapping="Wrap"
-                                         MinHeight="70" Background="Transparent" BorderThickness="0"
-                                         PlaceholderForeground="{DynamicResource PlaceholderBrush}"
-                                         Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" Padding="0" />
+                                        MaxLength="500" MinHeight="70" Background="Transparent" BorderThickness="0"
+                                        Watermark="Расскажите о себе"
+                                        PlaceholderForeground="{DynamicResource PlaceholderBrush}"
+                                        Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" Padding="0" />
                             </Border>
 
                             <TextBlock Text="Навыки" Classes="sect" />
@@ -348,8 +360,19 @@
                                                 <Border Background="{DynamicResource AccentSoftBrush}"
                                                         BorderBrush="{DynamicResource AccentBorderBrush}"
                                                         BorderThickness="1" CornerRadius="8" Padding="10,4">
-                                                    <TextBlock Text="{Binding Name}" FontSize="12"
-                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <TextBlock Text="{Binding Name}" FontSize="12"
+                                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                   VerticalAlignment="Center" />
+                                                        <Button Classes="tagremove" VerticalAlignment="Center"
+                                                                ToolTip.Tip="Убрать"
+                                                                Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).RemoveTagCommand}"
+                                                                CommandParameter="{Binding}">
+                                                            <Path Width="8" Height="8" Stretch="Uniform"
+                                                                  Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="2"
+                                                                  StrokeLineCap="Round" Data="M6 6l12 12 M18 6L6 18" />
+                                                        </Button>
+                                                    </StackPanel>
                                                 </Border>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
@@ -367,6 +390,16 @@
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
+                            <TextBlock Text="{Binding ProfileError}" IsVisible="{Binding HasProfileError}"
+                                       Foreground="{DynamicResource DangerBrush}" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,10,0,0" />
+                            <TextBlock Text="{Binding ProfileSuccess}" IsVisible="{Binding HasProfileSuccess}"
+                                       Foreground="{DynamicResource SuccessBrush}" FontSize="12"
+                                       Margin="0,10,0,0" />
+                            <Button Classes="primary" Content="Сохранить изменения" FontWeight="Normal"
+                                    HorizontalAlignment="Right" Padding="20,9" Margin="0,12,0,0"
+                                    IsEnabled="{Binding CanSaveProfile}"
+                                    Command="{Binding SaveProfileCommand}" />
                         </StackPanel>
 
                         <!-- Уведомления -->

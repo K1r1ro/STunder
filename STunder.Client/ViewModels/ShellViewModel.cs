@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using Avalonia.Media.Imaging;
 using STunder.Shared;
+using System.Security.Cryptography.X509Certificates;
+using Avalonia.Markup.Xaml.MarkupExtensions;
+using System.Threading;
 
 namespace STunder.Client.ViewModels;
 
@@ -30,16 +33,29 @@ public partial class ShellViewModel : ObservableObject
         Api = api;
         Tokens = tokens;
         User = user;
-        Settings = new SettingsViewModel(user);
+        Settings = new SettingsViewModel(api, user);
         Settings.CloseRequested += () => IsSettingsOpen = false;
         Settings.LogoutRequested += () => {StopMonitoring(); LogoutRequested?.Invoke();};
+        Settings.ProfileUpdated += OnProfileUpdated;
         _profile = new ProfileViewModel(api, user);
         _profile.LogoutRequested += () => {StopMonitoring(); LogoutRequested?.Invoke();};
         _profile.SettingsRequested += () => IsSettingsOpen = true;
         _chats = new ChatsViewModel(api, user);
+        Notifications = new NotificationsViewModel(api);
+        Notifications.OpenChatRequested += id =>
+        {
+            SelectedTab = ShellTab.Chats;
+            _=_chats.OpenChatAsync(id);
+        };
+        Notifications.SettingsRequested += () =>
+        {
+            Settings.ShowNotificationsCommand.Execute(null);
+            IsSettingsOpen = true;
+        };
         SelectedTab = ShellTab.Feed;
         _feed = new FeedViewModel(api);
         CurrentPage = _feed;
+        IsOnboardingOpen = OnboardingStore.ShouldShow;
         _healthTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         _healthTimer.Tick += async (_, _) => await CheckServerAsync();
         _healthTimer.Start();
@@ -50,9 +66,18 @@ public partial class ShellViewModel : ObservableObject
     public ApiClient Api { get; }
     public TokenStore Tokens { get; }
     public ProfileViewModel Profile => _profile;
-    public UserProfileDto User { get; }
+    public UserProfileDto User { get; private set; }
+    public NotificationsViewModel Notifications { get; }
 
     public event Action? LogoutRequested;
+
+    private void OnProfileUpdated(UserProfileDto profile)
+    {
+        User = profile;
+        _profile.ApplyProfile(profile);
+        OnPropertyChanged(nameof(FullName));
+        OnPropertyChanged(nameof(GroupLine));
+    }
 
     public string FullName => string.Join(" ",
         new[] { User.LastName, User.FirstName, User.MiddleName }
@@ -86,11 +111,24 @@ public partial class ShellViewModel : ObservableObject
             ShellTab.Profile => _profile,
             _ => _feed
         };
+        if (value == ShellTab.Profile)
+            _=_profile.LoadMatchesAsync();
     }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsServerOffline))]
     private bool _isServerOnline = true;
+
+    [ObservableProperty]
+    private bool _isOnboardingOpen;
+
+    [RelayCommand]
+    private void CloseOnboarding()
+    {
+        OnboardingStore.MarkSeen();
+        IsOnboardingOpen = false;
+        Settings.ShowTooltips = false;
+    }
 
     public bool IsServerOffline => !IsServerOnline;
 
@@ -100,7 +138,8 @@ public partial class ShellViewModel : ObservableObject
         _healthChecking = true;
         try
         {
-            IsServerOnline = await Api.IsServerAvailableAsync();
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            IsServerOnline = await Api.IsServerAvailableAsync(cts.Token);
         }
         finally
         {
@@ -123,6 +162,7 @@ public partial class ShellViewModel : ObservableObject
     {
         _healthTimer.Stop();
         _chats.Stop();
+        Notifications.Stop();
         
     }
 

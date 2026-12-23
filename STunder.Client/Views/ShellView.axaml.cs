@@ -7,6 +7,7 @@ using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media.Transformation;
+using Avalonia.Input;
 using STunder.Client.ViewModels;
 
 namespace STunder.Client.Views;
@@ -28,6 +29,19 @@ public partial class ShellView : UserControl
             Duration = TimeSpan.FromMilliseconds(200)
         }
     };
+
+    private void OnNotificationsBackdropPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is ShellViewModel vm)
+            vm.Notifications.IsOpen = false;
+    }
+
+    private void OnMiniProfileBackdropPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!ReferenceEquals(e.Source, sender)) return;
+        if (DataContext is ShellViewModel vm)
+            vm.Notifications.CloseProfileCommand.Execute(null);
+    }
 
     private static readonly Transitions IndicatorTransitions = new()
     {
