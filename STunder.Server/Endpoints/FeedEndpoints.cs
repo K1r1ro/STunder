@@ -118,17 +118,19 @@ internal static class FeedEndpoints
             if (already)
                 return Results.NoContent();
 
-            db.Responses.Add(new Response
+            var response = new Response
             {
                 QuestionnaireId = questionnaireId,
                 CandidateId = user.Id,
                 Status = decision == "like" ? "pending" : "skipped",
                 CreatedAt = DateTime.UtcNow
-            });
+            };
+            db.Responses.Add(response);
+            await db.SaveChangesAsync(ct); // сохраняем, чтобы БД присвоила отклику Id
 
             if (decision == "like")
             {
-                // «Новый отклик»: сообщаем владельцу анкеты, что на неё откликнулись.
+                // «Новый отклик»: сообщаем владельцу анкеты, кто откликнулся и на какую анкету.
                 db.Notifications.Add(new Notification
                 {
                     UserId = questionnaire.OwnerId,
@@ -139,12 +141,12 @@ internal static class FeedEndpoints
                     {
                         kind = "response",
                         text = $"{FormatName(user.LastName, user.FirstName)} откликнулся на анкету «{questionnaire.Title}»",
-                        questionnaireId = questionnaire.Id
+                        questionnaireId = questionnaire.Id,
+                        responseId = response.Id // по нему владелец нажимает «Принять» / «Отклонить»
                     })
                 });
+                await db.SaveChangesAsync(ct);
             }
-
-            await db.SaveChangesAsync(ct);
 
             return Results.NoContent();
         }).RequireAuthorization();

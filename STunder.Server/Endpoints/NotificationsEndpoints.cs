@@ -86,6 +86,7 @@ internal static class NotificationsEndpoints
         var kind = string.Empty;
         var text = string.Empty;
         int? questionnaireId = null;
+        int? responseId = null;
         int? chatId = null;
         string? chatTitle = null;
 
@@ -102,6 +103,9 @@ internal static class NotificationsEndpoints
 
             if (root.TryGetProperty("questionnaireId", out var qEl) && qEl.TryGetInt32(out var qid))
                 questionnaireId = qid;
+
+            if (root.TryGetProperty("responseId", out var rEl) && rEl.TryGetInt32(out var rid))
+                responseId = rid;
 
             if (root.TryGetProperty("chatId", out var cEl) && cEl.TryGetInt32(out var cid))
                 chatId = cid;
@@ -125,6 +129,7 @@ internal static class NotificationsEndpoints
             Kind: kind,
             Text: text,
             QuestionnaireId: questionnaireId,
+            ResponseId: responseId,
             ChatId: chatId,
             ChatTitle: chatTitle,
             IsRead: n.IsRead,
