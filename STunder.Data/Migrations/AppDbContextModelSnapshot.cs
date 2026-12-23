@@ -187,6 +187,10 @@ namespace STunder.Data.Migrations
                         .HasColumnType("varchar(100)")
                         .HasColumnName("event_name");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_deleted");
+
                     b.Property<int>("OwnerId")
                         .HasColumnType("int")
                         .HasColumnName("owner_id");

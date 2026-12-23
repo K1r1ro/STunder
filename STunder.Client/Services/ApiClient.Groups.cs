@@ -65,6 +65,21 @@ public partial class ApiClient
         return updated ?? throw new HttpRequestException("Сервер вернул пустой ответ");
     }
 
+    // DELETE /api/questionnaires/{id} — удалить свою анкету (мягко, чаты скрываются).
+    public async Task DeleteQuestionnaireAsync(int id, CancellationToken ct = default)
+    {
+        using var request = CreateAuthorizedRequest(HttpMethod.Delete, $"api/questionnaires/{id}");
+        using var response = await _http.SendAsync(request, ct);
+
+        if (response.StatusCode == HttpStatusCode.Unauthorized) // 401 — токен истёк или невалиден
+            throw new UnauthorizedAccessException("Сессия истекла, войдите заново");
+
+        if (response.StatusCode == HttpStatusCode.NotFound) // 404 — анкеты нет или она не твоя
+            throw new HttpRequestException("Анкета не найдена или недоступна");
+
+        response.EnsureSuccessStatusCode(); // 204 — удалено
+    }
+
     // GET /api/questionnaires/my — анкеты текущего пользователя.
     public async Task<IReadOnlyList<QuestionnaireDto>> GetMyQuestionnairesAsync(
         CancellationToken ct = default)
