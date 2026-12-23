@@ -280,6 +280,7 @@ internal static class ChatsEndpoints
                     m.User.UserJournalId,
                     m.User.LastName,
                     m.User.FirstName,
+                    m.User.MiddleName,
                     m.User.AvatarUrl,
                     m.User.IsOnline,
                     m.User.Group,
@@ -295,6 +296,9 @@ internal static class ChatsEndpoints
                 .ThenBy(m => m.FirstName)
                 .Select(m => new ChatMemberDto(
                     JournalId: m.UserJournalId,
+                    LastName: m.LastName,
+                    FirstName: m.FirstName,
+                    MiddleName: m.MiddleName,
                     Name: FormatName(m.LastName, m.FirstName),
                     AvatarUrl: m.AvatarUrl,
                     IsOnline: m.IsOnline,
