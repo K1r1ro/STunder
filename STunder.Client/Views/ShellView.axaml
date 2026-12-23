@@ -118,5 +118,12 @@
             <views:SettingsView DataContext="{Binding Settings}" />
         </Border>
 
+        <!-- Модалка создания-редактирования анкеты -->
+        <Border Grid.Row="0" Grid.RowSpan="2"
+                IsVisible="{Binding Profile.IsEditorOpen}"
+                Background="{DynamicResource OverlayBrush}">
+            <views:QuestionnaireEditorView DataContext="{Binding Profile}" />
+        </Border>
+
     </Grid>
 </UserControl>

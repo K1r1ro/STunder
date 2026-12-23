@@ -1,0 +1,435 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:STunder.Client.ViewModels"
+             x:Class="STunder.Client.Views.QuestionnaireEditorView"
+             x:DataType="vm:ProfileViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="TextBox.field">
+            <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="MinHeight" Value="40" />
+        </Style>
+        <Style Selector="CalendarDatePicker.field">
+            <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="PlaceholderForeground" Value="{DynamicResource PlaceholderBrush}" />
+        </Style>
+        <Style Selector="Button.closebtn">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.closebtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBgBrush}" />
+        </Style>
+        <Style Selector="Button.tagremove">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.tagremove:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBgBrush}" />
+        </Style>
+        <Style Selector="Button.addbtn">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.addbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+        </Style>
+        <Style Selector="Button.tagchip">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="9,4" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style Selector="Button.tagchip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBgBrush}" />
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="22,11" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+        </Style>
+        <Style Selector="Button.primary:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+        <Style Selector="Button.cancel">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Button.cancel:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style Selector="Button.toggle">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="Button.toggle:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource SettingsModalBgBrush}"
+            BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+            CornerRadius="18" Width="980" MaxHeight="820"
+            HorizontalAlignment="Center" VerticalAlignment="Center"
+            ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+
+            <!-- Шапка -->
+            <Border Grid.Row="0" BorderBrush="{DynamicResource PanelBorderBrush}"
+                    BorderThickness="0,0,0,1" Padding="24,18">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <Border Grid.Column="0" Width="44" Height="44" CornerRadius="14"
+                            Background="{DynamicResource AccentSoftBrush}"
+                            BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1">
+                        <Path Width="18" Height="18" Stretch="Uniform"
+                              Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.8"
+                              StrokeLineCap="Round" StrokeJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                              Data="M12 20h9 M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{Binding EditorHeaderTitle}" FontSize="20" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding EditorSubtitle}" FontSize="12"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="closebtn" Command="{Binding CloseEditorCommand}"
+                            ToolTip.Tip="Закрыть" VerticalAlignment="Top">
+                        <Path Width="14" Height="14" Stretch="Uniform"
+                              Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.8"
+                              StrokeLineCap="Round" Data="M6 6l12 12 M18 6L6 18" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Тело: форма слева, предпросмотр справа -->
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                <Grid ColumnDefinitions="*,340" ColumnSpacing="24" Margin="24,20">
+
+                    <!-- Форма -->
+                    <StackPanel Grid.Column="0" Spacing="16">
+
+                        <!-- Название -->
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Название проекта *" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding EditorTitleCounter}"
+                                           FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
+                            </Grid>
+                            <TextBox Classes="field" Text="{Binding EditorTitle}" MaxLength="80"
+                                     Watermark="Например, клиент для расписания"
+                                     PlaceholderForeground="{DynamicResource PlaceholderBrush}" />
+                        </StackPanel>
+
+                        <!-- Описание -->
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Описание *" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding EditorDescriptionCounter}"
+                                           FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
+                            </Grid>
+                            <TextBox Classes="field" Text="{Binding EditorDescription}"
+                                     AcceptsReturn="True" TextWrapping="Wrap" MaxLength="2000"
+                                     MinHeight="150" VerticalContentAlignment="Top"
+                                     Watermark="Расскажите о задаче, команде и условиях"
+                                     PlaceholderForeground="{DynamicResource PlaceholderBrush}" />
+                        </StackPanel>
+
+                        <!-- Теги -->
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Теги *" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                            <ItemsControl ItemsSource="{Binding EditorTags}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:FeedTag">
+                                        <Border Background="{DynamicResource AccentSoftBrush}"
+                                                BorderBrush="{DynamicResource AccentBorderBrush}"
+                                                BorderThickness="1" CornerRadius="9" Padding="10,4">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock Text="{Binding Name}" FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           VerticalAlignment="Center" />
+                                                <Button Classes="tagremove" VerticalAlignment="Center"
+                                                        ToolTip.Tip="Убрать"
+                                                        Command="{Binding $parent[ItemsControl].((vm:ProfileViewModel)DataContext).RemoveEditorTagCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <Path Width="8" Height="8" Stretch="Uniform"
+                                                          Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="2"
+                                                          StrokeLineCap="Round" Data="M6 6l12 12 M18 6L6 18" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBox Classes="field" Text="{Binding NewEditorTag}" MaxLength="50"
+                                         Watermark="Введите тег..."
+                                         PlaceholderForeground="{DynamicResource PlaceholderBrush}" />
+                                <Button Grid.Column="1" Classes="addbtn" Content="✓"
+                                        ToolTip.Tip="Добавить тег"
+                                        Command="{Binding AddEditorTagCommand}" />
+                            </Grid>
+
+                            <StackPanel Spacing="6" IsVisible="{Binding HasTagSuggestions}">
+                                <TextBlock Text="Подсказки" FontSize="11"
+                                           Foreground="{DynamicResource TextFaintBrush}" />
+                                <ItemsControl ItemsSource="{Binding TagSuggestions}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:FeedTag">
+                                            <Button Classes="tagchip"
+                                                    Command="{Binding $parent[ItemsControl].((vm:ProfileViewModel)DataContext).AddSuggestedTagCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="{Binding Name}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Срок и мероприятие -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                            <StackPanel Grid.Column="0" Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Срок набора" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Column="1" Text="необязательно" FontSize="11"
+                                               Foreground="{DynamicResource TextFaintBrush}" />
+                                </Grid>
+                                <CalendarDatePicker Classes="field"
+                                                    SelectedDate="{Binding EditorDeadline, Mode=TwoWay}"
+                                                    SelectedDateFormat="Custom"
+                                                    CustomDateFormatString="dd.MM.yyyy"
+                                                    Watermark="ДД.ММ.ГГГГ" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Мероприятие" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Column="1" Text="необязательно" FontSize="11"
+                                               Foreground="{DynamicResource TextFaintBrush}" />
+                                </Grid>
+                                <TextBox Classes="field" Text="{Binding EditorEventName}" MaxLength="100"
+                                         Watermark="Например, Хакатон «Цифровой прорыв» 2026"
+                                         PlaceholderForeground="{DynamicResource PlaceholderBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Предпросмотр -->
+                    <StackPanel Grid.Column="1" Spacing="8">
+                        <TextBlock Text="Предпросмотр" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                        <Border Background="{DynamicResource SurfaceBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1" CornerRadius="14" Padding="16">
+                            <StackPanel Spacing="12">
+
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Grid Width="36" Height="36">
+                                        <Ellipse Width="36" Height="36" IsVisible="{Binding !HasAvatarImage}">
+                                            <Ellipse.Fill>
+                                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                                    <GradientStop Color="#7C3AED" Offset="0" />
+                                                    <GradientStop Color="#4F46E5" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding Initials}" FontSize="12" FontWeight="Bold"
+                                                   Foreground="White" HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   IsVisible="{Binding !HasAvatarImage}" />
+                                        <Border Width="36" Height="36" CornerRadius="18" ClipToBounds="True"
+                                                IsVisible="{Binding HasAvatarImage}">
+                                            <Image Source="{Binding AvatarImage}" Stretch="UniformToFill" />
+                                        </Border>
+                                    </Grid>
+                                    <StackPanel VerticalAlignment="Center" Spacing="1">
+                                        <TextBlock Text="{Binding FullName}" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <TextBlock Text="{Binding PreviewGroup}" FontSize="11"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                   IsVisible="{Binding PreviewGroup, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding PreviewTitle}" FontSize="16" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding PreviewDescription}" FontSize="12"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextWrapping="Wrap" LineHeight="18" />
+
+                                <StackPanel Spacing="6" IsVisible="{Binding HasEditorTags}">
+                                    <TextBlock Text="Ищем" FontSize="11"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                    <ItemsControl ItemsSource="{Binding EditorTags}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:FeedTag">
+                                                <Border Background="{DynamicResource AccentSoftBrush}"
+                                                        BorderBrush="{DynamicResource AccentBorderBrush}"
+                                                        BorderThickness="1" CornerRadius="9" Padding="9,4">
+                                                    <TextBlock Text="{Binding Name}" FontSize="11"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <StackPanel Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"
+                                                IsVisible="{Binding HasPreviewDeadline}">
+                                        <Path Width="13" Height="13" Stretch="Uniform"
+                                              Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6"
+                                              StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center"
+                                              Data="M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+                                        <TextBlock Text="{Binding PreviewDeadline}" FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="8"
+                                                IsVisible="{Binding HasPreviewEvent}">
+                                        <Path Width="13" Height="13" Stretch="Uniform"
+                                              Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6"
+                                              StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center"
+                                              Data="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                                        <TextBlock Text="{Binding PreviewEvent}" FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Width="13" Height="13" Stretch="Uniform"
+                                  Stroke="{DynamicResource TextFaintBrush}" StrokeThickness="1.6"
+                                  StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Top" Margin="0,1,0,0"
+                                  Data="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 16v-4 M12 8h.01" />
+                            <TextBlock Text="{Binding EditorPreviewHint}" FontSize="11"
+                                       Foreground="{DynamicResource TextFaintBrush}"
+                                       TextWrapping="Wrap" MaxWidth="290" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+
+            <!-- Футер -->
+            <Border Grid.Row="2" BorderBrush="{DynamicResource PanelBorderBrush}"
+                    BorderThickness="0,1,0,0" Padding="24,14">
+                <Grid RowDefinitions="Auto,Auto" RowSpacing="10">
+                    <TextBlock Grid.Row="0" Text="{Binding EditorError}"
+                               IsVisible="{Binding HasEditorError}"
+                               Foreground="{DynamicResource DangerBrush}" FontSize="12"
+                               TextWrapping="Wrap" />
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                        <Button Grid.Column="0" Classes="toggle" HorizontalAlignment="Left"
+                                IsVisible="{Binding IsEditing}"
+                                Command="{Binding ToggleEditorStatusCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="Отображать в рекомендациях" FontSize="12"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center" />
+                                <Border Width="40" Height="22" CornerRadius="11" VerticalAlignment="Center"
+                                        Background="{DynamicResource AccentBrush}"
+                                        IsVisible="{Binding EditorStatusOpen}">
+                                    <Ellipse Width="16" Height="16" Fill="{DynamicResource SwitchKnobBrush}"
+                                             HorizontalAlignment="Right" Margin="0,0,3,0" />
+                                </Border>
+                                <Border Width="40" Height="22" CornerRadius="11" VerticalAlignment="Center"
+                                        Background="{DynamicResource SwitchTrackBrush}"
+                                        IsVisible="{Binding !EditorStatusOpen}">
+                                    <Ellipse Width="16" Height="16" Fill="{DynamicResource SwitchKnobBrush}"
+                                             HorizontalAlignment="Left" Margin="3,0,0,0" />
+                                </Border>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Grid.Column="1" Classes="cancel" Content="Отмена"
+                                VerticalAlignment="Center"
+                                Command="{Binding CloseEditorCommand}" />
+
+                        <Button Grid.Column="2" Classes="primary" VerticalAlignment="Center"
+                                IsEnabled="{Binding CanSave}"
+                                Command="{Binding SaveQuestionnaireCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Path Width="13" Height="13" Stretch="Uniform"
+                                      Stroke="White" StrokeThickness="2"
+                                      StrokeLineCap="Round" StrokeJoin="Round"
+                                      VerticalAlignment="Center"
+                                      Data="M5 12l5 5 9-9" />
+                                <TextBlock Text="{Binding EditorSaveText}" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="White" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

@@ -27,12 +27,11 @@ public partial class SettingsViewModel : ObservableObject
         _ = LoadAvatarAsync();
 
         // Навыки-заглушки
-        Skills.Add(new FeedTag("Figma"));
-        Skills.Add(new FeedTag("MySQL"));
-        Skills.Add(new FeedTag("C#"));
-        Skills.Add(new FeedTag("C++"));
-        Skills.Add(new FeedTag("Assembly"));
-        Skills.Add(new FeedTag("Python"));
+        foreach (var tag in user.Tags ?? Array.Empty<string>())
+        {
+            if(!string.IsNullOrWhiteSpace(tag)) Skills.Add(new FeedTag(tag));
+        }
+        AboutText = user.Description ?? string.Empty;
     }
 
     public UserProfileDto User { get; }
@@ -119,7 +118,7 @@ public partial class SettingsViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    private string _aboutText = "Дизайнер интерфейсов, 3 курс. Отвечаю за дизайн в команде, люблю сложные продукты и командную работу.";
+    private string _aboutText = string.Empty;
 
     [ObservableProperty]
     private string _newTag = string.Empty;

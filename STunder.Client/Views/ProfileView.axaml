@@ -189,7 +189,7 @@
                                                                Foreground="{DynamicResource TextPrimaryBrush}"
                                                                FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <TextBlock Text="{Binding Status}" Classes="label" />
+                                                        <TextBlock Text="{Binding StatusText}" Classes="label" />
                                                         <TextBlock Text="·" Classes="label" />
                                                         <TextBlock Text="{Binding Responses}" Classes="label" />
                                                     </StackPanel>
