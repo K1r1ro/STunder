@@ -269,7 +269,7 @@
                                                Foreground="{DynamicResource TextFaintBrush}" />
                                 </Grid>
                                 <TextBox Classes="field" Text="{Binding EditorEventName}" MaxLength="100"
-                                         Watermark="Например, Хакатон «Цифровой прорыв» 2026"
+                                         Watermark="Хакатон"
                                          PlaceholderForeground="{DynamicResource PlaceholderBrush}" />
                             </StackPanel>
                         </Grid>
