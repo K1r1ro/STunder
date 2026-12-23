@@ -33,7 +33,7 @@ public partial class ShellViewModel : ObservableObject
         Settings = new SettingsViewModel(user);
         Settings.CloseRequested += () => IsSettingsOpen = false;
         Settings.LogoutRequested += () => {StopMonitoring(); LogoutRequested?.Invoke();};
-        _profile = new ProfileViewModel(user);
+        _profile = new ProfileViewModel(api, user);
         _profile.LogoutRequested += () => {StopMonitoring(); LogoutRequested?.Invoke();};
         _profile.SettingsRequested += () => IsSettingsOpen = true;
         _chats = new ChatsViewModel(api, user);
@@ -49,6 +49,7 @@ public partial class ShellViewModel : ObservableObject
 
     public ApiClient Api { get; }
     public TokenStore Tokens { get; }
+    public ProfileViewModel Profile => _profile;
     public UserProfileDto User { get; }
 
     public event Action? LogoutRequested;

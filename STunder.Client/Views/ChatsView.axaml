@@ -316,7 +316,8 @@
             </Grid>
 
             <Border Grid.Row="2" BorderBrush="{DynamicResource PanelBorderBrush}"
-                    BorderThickness="0,1,0,0" Padding="16,12">
+                    BorderThickness="0,1,0,0" Padding="16,12"
+                    IsVisible="{Binding HasSelectedChat}">
                 <Border Background="{DynamicResource SurfaceBgBrush}"
                         BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                         CornerRadius="16" Padding="8,5">
