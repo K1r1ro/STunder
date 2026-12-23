@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using STunder.Data.Data;
 using STunder.Data.Models;
@@ -124,6 +125,25 @@ internal static class FeedEndpoints
                 Status = decision == "like" ? "pending" : "skipped",
                 CreatedAt = DateTime.UtcNow
             });
+
+            if (decision == "like")
+            {
+                // «Новый отклик»: сообщаем владельцу анкеты, что на неё откликнулись.
+                db.Notifications.Add(new Notification
+                {
+                    UserId = questionnaire.OwnerId,
+                    Type = true,
+                    IsRead = false,
+                    CreatedAt = DateTime.UtcNow,
+                    Payload = JsonSerializer.Serialize(new
+                    {
+                        kind = "response",
+                        text = $"{FormatName(user.LastName, user.FirstName)} откликнулся на анкету «{questionnaire.Title}»",
+                        questionnaireId = questionnaire.Id
+                    })
+                });
+            }
+
             await db.SaveChangesAsync(ct);
 
             return Results.NoContent();
@@ -142,4 +162,7 @@ internal static class FeedEndpoints
             .AsNoTracking()
             .FirstOrDefaultAsync(u => u.UserJournalId == journalId, ct);
     }
+
+    private static string FormatName(string lastName, string firstName)
+        => $"{firstName} {lastName}".Trim();
 }

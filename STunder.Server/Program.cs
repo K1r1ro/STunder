@@ -71,5 +71,6 @@ app.MapAuthEndpoints();
 app.MapFeedEndpoints();
 app.MapGroupsEndpoints();
 app.MapChatsEndpoints();
+app.MapNotificationsEndpoints();
 
 app.Run();

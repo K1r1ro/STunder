@@ -191,6 +191,9 @@ public class AppDbContext : DbContext
             entity.Property(x => x.UserId).HasColumnName("user_id");
             entity.Property(x => x.Type).HasColumnName("type");
             entity.Property(x => x.Payload).HasColumnName("payload").HasColumnType("json").IsRequired();
+            entity.Property(x => x.IsRead).HasColumnName("is_read");
+            // Существующие строки получат текущее время — миграция не упадёт из-за пустой даты.
+            entity.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("datetime(6)").HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
             entity.HasOne(x => x.User).WithMany(x => x.Notifications)
                   .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
             entity.HasIndex(x => x.UserId);
