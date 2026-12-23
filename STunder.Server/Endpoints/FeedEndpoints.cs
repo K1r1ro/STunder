@@ -30,6 +30,7 @@ internal static class FeedEndpoints
                 .Include(q => q.QuestionnaireTags).ThenInclude(qt => qt.Tag) // подтянуть теги анкеты вместе с их названиями 
                 // фильтры
                 .Where(q => q.Status == "open") // только открытые 
+                .Where(q => !q.IsDeleted) // кроме удалённых
                 .Where(q => q.OwnerId != user.Id) // не свои 
                 .Where(q => q.Deadline == null || q.Deadline >= today) //срок анкеты не истек
                 .Where(q => !db.Responses.Any(r => r.QuestionnaireId == q.Id && r.CandidateId == user.Id)); // по этой анкете нет действий (лайк/пропуск)
@@ -96,7 +97,7 @@ internal static class FeedEndpoints
             var questionnaire = await db.Questionnaires
                 .AsNoTracking()
                 .Include(q => q.Owner)
-                .FirstOrDefaultAsync(q => q.Id == questionnaireId, ct);
+                .FirstOrDefaultAsync(q => q.Id == questionnaireId && !q.IsDeleted, ct);
 
             if (questionnaire is null)
                 return Results.NotFound();

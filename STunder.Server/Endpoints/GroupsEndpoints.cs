@@ -91,7 +91,7 @@ internal static class GroupsEndpoints
             // Редактировать можно только свою анкету; чужую не отличаем от несуществующей.
             var questionnaire = await db.Questionnaires
                 .Include(q => q.QuestionnaireTags).ThenInclude(qt => qt.Tag)
-                .FirstOrDefaultAsync(q => q.Id == id && q.OwnerId == user.Id, ct);
+                .FirstOrDefaultAsync(q => q.Id == id && q.OwnerId == user.Id && !q.IsDeleted, ct);
 
             if (questionnaire is null)
                 return Results.NotFound();
@@ -184,6 +184,37 @@ internal static class GroupsEndpoints
             return Results.Ok(dto);
         }).RequireAuthorization();
 
+        // DELETE /api/questionnaires/{id} — мягкое удаление своей анкеты и её чатов.
+        app.MapDelete("/api/questionnaires/{id:int}", async (
+            int id,
+            ClaimsPrincipal principal,
+            AppDbContext db,
+            CancellationToken ct) =>
+        {
+            var user = await GetCurrentUserAsync(principal, db, ct);
+            if (user is null)
+                return Results.Unauthorized();
+
+            var questionnaire = await db.Questionnaires
+                .Include(q => q.Groups)
+                .FirstOrDefaultAsync(q => q.Id == id && q.OwnerId == user.Id, ct);
+
+            if (questionnaire is null)
+                return Results.NotFound(); // анкеты нет или она чужая
+
+            if (questionnaire.IsDeleted)
+                return Results.NoContent(); // уже удалена — повторный вызов безопасен
+
+            questionnaire.IsDeleted = true;
+
+            // Все чаты анкеты (общий и личные) скрываются из списка чатов.
+            foreach (var group in questionnaire.Groups.Where(g => !g.IsDeleted))
+                group.IsDeleted = true;
+
+            await db.SaveChangesAsync(ct);
+            return Results.NoContent();
+        }).RequireAuthorization();
+
         // GET /api/questionnaires/my — анкеты текущего пользователя для профиля.
         app.MapGet("/api/questionnaires/my", async (
             ClaimsPrincipal principal,
@@ -196,7 +227,7 @@ internal static class GroupsEndpoints
 
             var questionnaires = await db.Questionnaires
                 .AsNoTracking()
-                .Where(q => q.OwnerId == user.Id)
+                .Where(q => q.OwnerId == user.Id && !q.IsDeleted)
                 .Include(q => q.QuestionnaireTags).ThenInclude(qt => qt.Tag)
                 .Include(q => q.Responses)
                 .OrderByDescending(q => q.CreatedAt)
