@@ -7,6 +7,7 @@ public sealed record NotificationDto(
     string Kind,
     string Text,
     int? QuestionnaireId,           // к какой анкете ведёт уведомление (response / match)
+    int? ResponseId,                // id отклика (response) — для кнопок «Принять» / «Отклонить»
     int? ChatId,                    // к какому чату ведёт уведомление (match / message)
     string? ChatTitle,              // название чата для текста «чат «...»» (message)
     bool IsRead,
