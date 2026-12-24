@@ -10,79 +10,32 @@
             BorderBrush="{DynamicResource SettingsRowBorderBrush}"
             BorderThickness="1" CornerRadius="20" Padding="28"
             BoxShadow="0 20 50 0 #55000000">
-        <StackPanel Spacing="18">
-            <StackPanel Spacing="6">
+        <StackPanel Spacing="16">
+            <StackPanel Spacing="4">
                 <TextBlock Text="Как пользоваться анкетами"
                            FontSize="22" FontWeight="SemiBold"
                            Foreground="{DynamicResource TextPrimaryBrush}" />
-                <TextBlock Text="Коротко о том, как найти собеседника по интересам."
+                <TextBlock Text="Короткий ролик: листайте анкеты, откликайтесь и общайтесь в чате."
                            FontSize="13" TextWrapping="Wrap"
                            Foreground="{DynamicResource TextMutedBrush}" />
             </StackPanel>
 
-            <StackPanel Spacing="12">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                    <Border Width="34" Height="34" CornerRadius="10"
-                            Background="{DynamicResource AccentSoftBrush}"
-                            BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1"
-                            VerticalAlignment="Top">
-                        <TextBlock Text="1" FontSize="14" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource AccentTextBrush}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <StackPanel Grid.Column="1" Spacing="2">
-                        <TextBlock Text="Листайте анкеты во вкладке «Анкеты»"
-                                   FontSize="14" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="В анкете видны навыки, интересы, дедлайн и мероприятие. Свайп или клик влево — «Скип», вправо — «Откликнуться»."
-                                   FontSize="13" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                    </StackPanel>
-                </Grid>
-
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                    <Border Width="34" Height="34" CornerRadius="10"
-                            Background="{DynamicResource AccentSoftBrush}"
-                            BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1"
-                            VerticalAlignment="Top">
-                        <TextBlock Text="2" FontSize="14" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource AccentTextBrush}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <StackPanel Grid.Column="1" Spacing="2">
-                        <TextBlock Text="Взаимный отклик открывает чат"
-                                   FontSize="14" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="Если человек взаимно откликнулся, появится чат во вкладке «Чаты» — можно общаться и договариваться о встрече."
-                                   FontSize="13" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                    </StackPanel>
-                </Grid>
-
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                    <Border Width="34" Height="34" CornerRadius="10"
-                            Background="{DynamicResource AccentSoftBrush}"
-                            BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1"
-                            VerticalAlignment="Top">
-                        <TextBlock Text="3" FontSize="14" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource AccentTextBrush}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <StackPanel Grid.Column="1" Spacing="2">
-                        <TextBlock Text="Создайте свою анкету"
-                                   FontSize="14" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="Во вкладке «Профиль» → «Мои анкеты» нажмите «Создать анкету»: укажите тему, описание, теги, дедлайн и мероприятие. Тумблер «Отображать в рекомендациях» управляет статусом анкеты."
-                                   FontSize="13" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                    </StackPanel>
-                </Grid>
-            </StackPanel>
+            <!-- Мини-ролик: покадровая анимация из Assets/guide -->
+            <Border CornerRadius="14" ClipToBounds="True"
+                    BorderBrush="{DynamicResource SettingsRowBorderBrush}" BorderThickness="1"
+                    Background="#14101F" Width="504" Height="280"
+                    HorizontalAlignment="Center">
+                <Image x:Name="GuideClip"
+                       Width="504" Height="280"
+                       Stretch="Uniform"
+                       Cursor="Hand"
+                       PointerPressed="OnClipPressed" />
+            </Border>
 
             <Border Height="1" Background="{DynamicResource SettingsRowBorderBrush}" />
 
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <TextBlock Text="Это окно можно открыть снова в «Настройки → Внешний вид»"
+                <TextBlock Text="Ролик повторяется по кругу. Это окно можно открыть снова в «Настройки → Внешний вид»"
                            FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextMutedBrush}" />
                 <Button Grid.Column="1" Classes="primary" Content="Понятно"
