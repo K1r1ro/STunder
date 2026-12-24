@@ -172,7 +172,7 @@ internal static class ResponsesEndpoints
                 Payload = JsonSerializer.Serialize(new
                 {
                     kind = "match",
-                    text = $"Вы и {FormatName(owner.LastName, owner.FirstName)} совпали: отклик на анкету «{response.Questionnaire.Title}» принят, чат создан",
+                    text = $"Вы теперь в одной группе с {FormatName(owner.LastName, owner.FirstName)} — «{response.Questionnaire.Title}»",
                     questionnaireId = response.QuestionnaireId,
                     chatId = personal.Id,
                     // Для кандидата собеседник в личном чате — владелец анкеты, поэтому название чата — имя владельца.
