@@ -215,11 +215,11 @@ public partial class FeedViewModel : ObservableObject
         HasCard = true;
     }
 
-    private void Next()
+    private void Next(bool canGoBack = false)
     {
         if (!HasCard) return;
         _index++;
-        CanGoBack = true;
+        CanGoBack = canGoBack;
         ShowCurrent();
     }
 
@@ -239,7 +239,7 @@ public partial class FeedViewModel : ObservableObject
         try
         {
             await _api.SendFeedDecisionAsync(id, decision);
-            Next();
+            Next(canGoBack: decision == "skip");
         }
         catch (UnauthorizedAccessException)
         {

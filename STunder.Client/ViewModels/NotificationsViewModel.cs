@@ -123,13 +123,14 @@ public partial class NotificationsViewModel : ObservableObject
     private bool _matchChecking;
     private int _maxNotificationId;
     private bool _notificationsInitialized;
+    private bool _chatsActive;
     private readonly HashSet<int> _handledMatchIds = new();
     private int _profileVersion;
 
     public NotificationsViewModel(ApiClient api)
     {
         _api = api;
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += async (_, _) => await RefreshUnreadAsync();
         _timer.Start();
         _ = RefreshUnreadAsync();
@@ -519,7 +520,7 @@ public partial class NotificationsViewModel : ObservableObject
             var todayHeaderSet = false;
             var earlierHeaderSet = false;
 
-            foreach (var dto in list)
+            foreach (var dto in list.Where(n => NotificationSettingsStore.IsEnabled(n.Kind)))
             {
                 var item = new NotificationItem(dto);
 
@@ -559,6 +560,17 @@ public partial class NotificationsViewModel : ObservableObject
         }
     }
 
+    // Пользователь сейчас на вкладке «Чаты»: уведомления о сообщениях не показываем и не озвучиваем.
+    public async Task SetChatsActiveAsync(bool active)
+    {
+        _chatsActive = active;
+        if (active)
+            await RefreshUnreadAsync();
+    }
+
+    // Переключатели уведомлений в настройках изменились — сразу пересчитываем счётчик и звук.
+    public async Task RefreshAfterSettingsChangedAsync() => await RefreshUnreadAsync();
+
     private async Task RefreshUnreadAsync()
     {
         if (_polling) return;
@@ -568,16 +580,49 @@ public partial class NotificationsViewModel : ObservableObject
         {
             var list = await _api.GetNotificationsAsync();
             var maxId = list.Count == 0 ? 0 : list.Max(n => n.Id);
-            if (_notificationsInitialized && maxId > _maxNotificationId)
+
+            // Отключённые в настройках уведомления (и сообщения, пока открыты «Чаты»)
+            // сразу помечаем прочитанными — не показываем и не озвучиваем.
+            var suppressedReadIds = new HashSet<int>();
+            foreach (var n in list.Where(n => !n.IsRead
+                         && (!NotificationSettingsStore.IsEnabled(n.Kind) || (_chatsActive && n.Kind == "message"))))
+            {
+                try
+                {
+                    await _api.MarkNotificationReadAsync(n.Id);
+                    suppressedReadIds.Add(n.Id);
+                }
+                catch (UnauthorizedAccessException)
+                {
+                }
+                catch (Exception)
+                {
+                }
+            }
+
+            if (suppressedReadIds.Count > 0)
+            {
+                foreach (var item in Items.Where(i => i.IsUnread && suppressedReadIds.Contains(i.Id)))
+                    item.IsUnread = false;
+            }
+
+            var hasNew = _notificationsInitialized && list.Any(n =>
+                n.Id > _maxNotificationId
+                && NotificationSettingsStore.IsEnabled(n.Kind)
+                && !(_chatsActive && n.Kind == "message"));
+            if (hasNew)
                 NotificationSound.Play();
+
             _maxNotificationId = maxId;
             _notificationsInitialized = true;
-            UnreadCount = list.Count(n => !n.IsRead);
+            UnreadCount = list.Count(n => !n.IsRead && !suppressedReadIds.Contains(n.Id)
+                                          && NotificationSettingsStore.IsEnabled(n.Kind));
 
             if (!IsMatchOpen && !_matchChecking)
             {
                 var match = list
                     .Where(n => n.Kind == "match" && !n.IsRead && n.ChatId.HasValue)
+                    .Where(n => NotificationSettingsStore.IsEnabled(n.Kind))
                     .Where(n => !_handledMatchIds.Contains(n.Id))
                     .OrderByDescending(n => n.Id)
                     .FirstOrDefault();

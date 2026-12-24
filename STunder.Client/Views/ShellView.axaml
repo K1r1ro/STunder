@@ -55,8 +55,8 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14"
                             VerticalAlignment="Center">
-                    <Ellipse Width="38" Height="38" Fill="{DynamicResource LogoFillBrush}"
-                             VerticalAlignment="Center" />
+                    <Image Width="38" Height="38" Source="/Assets/app-icon.png"
+                           Stretch="Uniform" VerticalAlignment="Center" />
                     <TextBlock Text="STunder"
                                FontSize="22" FontWeight="Bold"
                                Foreground="{DynamicResource TextPrimaryBrush}"

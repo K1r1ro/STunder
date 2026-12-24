@@ -44,6 +44,7 @@ public partial class ShellViewModel : ObservableObject
         _profile.SettingsRequested += () => IsSettingsOpen = true;
         _chats = new ChatsViewModel(api, user);
         Notifications = new NotificationsViewModel(api);
+        Settings.NotificationSettingsChanged += () => _ = Notifications.RefreshAfterSettingsChangedAsync();
         Notifications.OpenChatRequested += id =>
         {
             SelectedTab = ShellTab.Chats;
@@ -116,6 +117,8 @@ public partial class ShellViewModel : ObservableObject
             ShellTab.Profile => _profile,
             _ => _feed
         };
+
+        _ = Notifications.SetChatsActiveAsync(value == ShellTab.Chats);
 
         if (value == ShellTab.Feed)
         {

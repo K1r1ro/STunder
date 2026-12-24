@@ -259,13 +259,26 @@ public partial class SettingsViewModel : ObservableObject
     }
 
     // Уведомления
-    [ObservableProperty][NotifyPropertyChangedFor(nameof(NotificationsSummary))] private bool _newLike = true;
-    [ObservableProperty][NotifyPropertyChangedFor(nameof(NotificationsSummary))] private bool _importantLike = true;
-    [ObservableProperty][NotifyPropertyChangedFor(nameof(NotificationsSummary))] private bool _newMessages = true;
-    [ObservableProperty][NotifyPropertyChangedFor(nameof(NotificationsSummary))] private bool _systemNotifications;
+    public event Action? NotificationSettingsChanged;
+
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(NotificationsSummary))] private bool _newLike = NotificationSettingsStore.NewLike;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(NotificationsSummary))] private bool _importantLike = NotificationSettingsStore.ImportantLike;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(NotificationsSummary))] private bool _newMessages = NotificationSettingsStore.NewMessages;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(NotificationsSummary))] private bool _systemNotifications = NotificationSettingsStore.SystemNotifications;
 
     public string NotificationsSummary =>
         $"{new[] { NewLike, ImportantLike, NewMessages, SystemNotifications }.Count(x => x)} из 4 включены";
+
+    partial void OnNewLikeChanged(bool value) => SaveNotificationSettings();
+    partial void OnImportantLikeChanged(bool value) => SaveNotificationSettings();
+    partial void OnNewMessagesChanged(bool value) => SaveNotificationSettings();
+    partial void OnSystemNotificationsChanged(bool value) => SaveNotificationSettings();
+
+    private void SaveNotificationSettings()
+    {
+        NotificationSettingsStore.Save(NewLike, ImportantLike, NewMessages, SystemNotifications);
+        NotificationSettingsChanged?.Invoke();
+    }
 
     // Внешний вид
     [ObservableProperty]
