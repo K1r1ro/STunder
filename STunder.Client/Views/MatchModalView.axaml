@@ -1,0 +1,153 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:STunder.Client.ViewModels"
+             x:Class="STunder.Client.Views.MatchModalView"
+             x:DataType="vm:NotificationsViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border.matchbackdrop">
+            <Setter Property="Background" Value="#C20B0916" />
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.22" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.matchbackdrop.open">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+        </Style>
+
+        <Style Selector="Border.matchcard">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="RenderTransform" Value="translate(0px, 18px) scale(0.92)" />
+            <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2" Easing="CubicEaseOut" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.32" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.matchcard.open">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="RenderTransform" Value="translate(0px, 0px) scale(1)" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+        </Style>
+
+        <Style Selector="Button.matchsecondary">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsRowBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Padding" Value="0,10" />
+        </Style>
+        <Style Selector="Button.matchsecondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SettingsRowBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid>
+        <Border Classes="matchbackdrop"
+                Classes.open="{Binding IsMatchOpen}"
+                PointerPressed="OnBackdropPressed" />
+
+        <Border Classes="matchcard"
+                Classes.open="{Binding IsMatchOpen}"
+                Width="400"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                Background="{DynamicResource SettingsPanelBgBrush}"
+                BorderBrush="{DynamicResource SettingsRowBorderBrush}"
+                BorderThickness="1" CornerRadius="16"
+                ClipToBounds="True"
+                BoxShadow="0 24 60 0 #80000000">
+            <Grid RowDefinitions="*,Auto">
+                <StackPanel Grid.Row="0" Spacing="14" Margin="28,28,28,22">
+                    <Grid Width="132" Height="78" HorizontalAlignment="Center">
+                        <Border Width="76" Height="76" CornerRadius="38"
+                                HorizontalAlignment="Left" VerticalAlignment="Center"
+                                Background="{DynamicResource AvatarFillBrush}"
+                                ClipToBounds="True">
+                            <Grid>
+                                <TextBlock Text="{Binding MatchLeftInitials}"
+                                           FontSize="22" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           IsVisible="{Binding !HasMatchLeftAvatar}" />
+                                <Image Source="{Binding MatchLeftAvatar}"
+                                       Stretch="UniformToFill"
+                                       IsVisible="{Binding HasMatchLeftAvatar}" />
+                            </Grid>
+                        </Border>
+
+                        <Border Width="76" Height="76" CornerRadius="38"
+                                HorizontalAlignment="Right" VerticalAlignment="Center"
+                                Background="{DynamicResource AvatarFillBrush}"
+                                ClipToBounds="True">
+                            <Grid>
+                                <TextBlock Text="{Binding MatchRightInitials}"
+                                           FontSize="22" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           IsVisible="{Binding !HasMatchRightAvatar}" />
+                                <Image Source="{Binding MatchRightAvatar}"
+                                       Stretch="UniformToFill"
+                                       IsVisible="{Binding HasMatchRightAvatar}" />
+                            </Grid>
+                        </Border>
+
+                        <Border Width="32" Height="32" CornerRadius="16"
+                                Background="{DynamicResource AccentBrush}"
+                                BorderBrush="{DynamicResource SettingsPanelBgBrush}"
+                                BorderThickness="2"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Canvas Width="28" Height="28"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Path Stretch="None"
+                                    Stroke="White"
+                                    StrokeThickness="2.4"
+                                    StrokeLineCap="Round"
+                                    StrokeJoin="Round"
+                                    Data="M 8,14.5 L 12,18.5 L 20,9.5" />
+                            </Canvas>
+                        </Border>
+                    </Grid>
+
+                    <TextBlock Text="Взаимный отклик!"
+                               FontSize="19" FontWeight="SemiBold"
+                               HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+
+                    <TextBlock Text="{Binding MatchSubtitle}"
+                               FontSize="12.5" TextAlignment="Center" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                    <TextBlock Text="Чат уже в списке"
+                               FontSize="11" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextFaintBrush}" />
+                </StackPanel>
+
+                <Border Grid.Row="1" Background="{DynamicResource PanelAltBgBrush}" Padding="24,16">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Button Grid.Column="0" Classes="matchsecondary"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Content="Смотреть дальше"
+                                Command="{Binding DismissMatchCommand}" />
+                        <Button Grid.Column="1" Classes="primary"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Padding="0,10" FontSize="13"
+                                Content="Написать"
+                                Command="{Binding WriteToMatchCommand}" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

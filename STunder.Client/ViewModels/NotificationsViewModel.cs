@@ -120,6 +120,10 @@ public partial class NotificationsViewModel : ObservableObject
     private readonly DispatcherTimer _timer;
     private bool _loading;
     private bool _polling;
+    private bool _matchChecking;
+    private int _maxNotificationId;
+    private bool _notificationsInitialized;
+    private readonly HashSet<int> _handledMatchIds = new();
     private int _profileVersion;
 
     public NotificationsViewModel(ApiClient api)
@@ -161,6 +165,32 @@ public partial class NotificationsViewModel : ObservableObject
     // Мини-профиль откликнувшегося
     [ObservableProperty]
     private bool _isProfileOpen;
+
+    [ObservableProperty]
+    private bool _isMatchOpen;
+
+    [ObservableProperty]
+    private string _matchSubtitle = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMatchLeftAvatar))]
+    private Bitmap? _matchLeftAvatar;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMatchRightAvatar))]
+    private Bitmap? _matchRightAvatar;
+
+    [ObservableProperty]
+    private string _matchLeftInitials = string.Empty;
+
+    [ObservableProperty]
+    private string _matchRightInitials = string.Empty;
+
+    public bool HasMatchLeftAvatar => MatchLeftAvatar is not null;
+    public bool HasMatchRightAvatar => MatchRightAvatar is not null;
+
+    public int? MatchChatId { get; private set; }
+    public int? MatchNotificationId { get; private set; }
 
     [ObservableProperty]
     private bool _isProfileLoading;
@@ -381,6 +411,86 @@ public partial class NotificationsViewModel : ObservableObject
         return string.Join(" · ", parts);
     }
 
+    [RelayCommand]
+    private void WriteToMatch()
+    {
+        var chatId = MatchChatId;
+        _ = CloseMatchAsync();
+        if (chatId is int id)
+            OpenChatRequested?.Invoke(id);
+    }
+
+    [RelayCommand]
+    private void DismissMatch() => _ = CloseMatchAsync();
+
+    private async Task CloseMatchAsync()
+    {
+        var notificationId = MatchNotificationId;
+        MatchNotificationId = null;
+        MatchChatId = null;
+        IsMatchOpen = false; // запускает обратную анимацию
+
+        if (notificationId is int id && _handledMatchIds.Add(id))
+        {
+            try
+            {
+                await _api.MarkNotificationReadAsync(id);
+                if (UnreadCount > 0) UnreadCount--;
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
+            catch (Exception)
+            {
+            }
+        }
+    }
+
+    private async Task ShowMatchAsync(NotificationDto notification)
+    {
+        var chatId = notification.ChatId!.Value;
+        _matchChecking = true;
+        try
+        {
+            var members = await _api.GetChatMembersAsync(chatId);
+            var first = members.Count > 0 ? members[0] : null;
+            var second = members.Count > 1 ? members[1] : null;
+
+            MatchLeftInitials = Initials(first?.Name);
+            MatchRightInitials = Initials(second?.Name);
+            MatchLeftAvatar = await AvatarLoader.LoadAsync(first?.AvatarUrl);
+            MatchRightAvatar = await AvatarLoader.LoadAsync(second?.AvatarUrl);
+
+            var firstName = first?.Name ?? "Пользователь";
+            MatchSubtitle = second is null
+                ? $"{firstName}, напишите первым(ой) — чат уже готов."
+                : $"{firstName} и {second.Name} хотите в одну команду. Напишите первым(ой)";
+
+            MatchChatId = chatId;
+            MatchNotificationId = notification.Id;
+            IsMatchOpen = true;
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+        catch (Exception)
+        {
+        }
+        finally
+        {
+            _matchChecking = false;
+        }
+    }
+
+    private static string Initials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return string.Empty;
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var first = parts[0][0];
+        var second = parts.Length > 1 ? parts[1][0] : (parts[0].Length > 1 ? parts[0][1] : ' ');
+        return $"{first}{second}".Trim().ToUpperInvariant();
+    }
+
     private static string FormatAge(int age)
     {
         var mod10 = age % 10;
@@ -456,7 +566,25 @@ public partial class NotificationsViewModel : ObservableObject
 
         try
         {
-            UnreadCount = await _api.GetUnreadNotificationsCountAsync();
+            var list = await _api.GetNotificationsAsync();
+            var maxId = list.Count == 0 ? 0 : list.Max(n => n.Id);
+            if (_notificationsInitialized && maxId > _maxNotificationId)
+                NotificationSound.Play();
+            _maxNotificationId = maxId;
+            _notificationsInitialized = true;
+            UnreadCount = list.Count(n => !n.IsRead);
+
+            if (!IsMatchOpen && !_matchChecking)
+            {
+                var match = list
+                    .Where(n => n.Kind == "match" && !n.IsRead && n.ChatId.HasValue)
+                    .Where(n => !_handledMatchIds.Contains(n.Id))
+                    .OrderByDescending(n => n.Id)
+                    .FirstOrDefault();
+
+                if (match is not null)
+                    await ShowMatchAsync(match);
+            }
         }
         catch (UnauthorizedAccessException)
         {
