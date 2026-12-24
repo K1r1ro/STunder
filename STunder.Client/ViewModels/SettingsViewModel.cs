@@ -14,7 +14,6 @@ namespace STunder.Client.ViewModels;
 // Левое меню
 public enum SettingsSection { Profile, Notifications, Account, Appearance, About }
 
-// Выбранная тема (заглушка)
 public enum AppTheme { Dark, Light, System }
 
 // Масштаб интерфейса (заглушка)
@@ -273,7 +272,7 @@ public partial class SettingsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsDarkTheme))]
     [NotifyPropertyChangedFor(nameof(IsLightTheme))]
     [NotifyPropertyChangedFor(nameof(IsSystemTheme))]
-    private AppTheme _selectedTheme = AppTheme.Dark;
+    private AppTheme _selectedTheme = ThemeStore.Load();
 
     public bool IsDarkTheme => SelectedTheme == AppTheme.Dark;
     public bool IsLightTheme => SelectedTheme == AppTheme.Light;
@@ -286,6 +285,7 @@ public partial class SettingsViewModel : ObservableObject
     // Смена темы
     partial void OnSelectedThemeChanged(AppTheme value)
     {
+        ThemeStore.Save(value);
         var app = Avalonia.Application.Current;
         if (app is null) return;
 

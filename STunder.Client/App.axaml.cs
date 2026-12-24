@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Markup.Xaml.Templates;
 using STunder.Client.Services;
 using STunder.Client.ViewModels;
 using STunder.Client.Views;
@@ -15,6 +16,7 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        RequestedThemeVariant = ThemeStore.ToVariant(ThemeStore.Load());
     }
 
     public override void OnFrameworkInitializationCompleted()
