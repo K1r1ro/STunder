@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Avalonia.Media.Imaging;
@@ -21,6 +22,7 @@ public partial class FeedViewModel : ObservableObject
     // Карточки, пришедшие с сервера, и индекс текущей
     private IReadOnlyList<FeedCardDto> _cards = new List<FeedCardDto>();
     private int _index;
+    private bool _refreshing;
 
     public FeedViewModel(ApiClient api)
     {
@@ -113,6 +115,75 @@ public partial class FeedViewModel : ObservableObject
         }
     }
 
+    public async Task RefreshAsync()
+    {
+        if (_refreshing || IsLoading) return;
+        _refreshing = true;
+        try
+        {
+            var cards = await _api.GetFeedAsync();
+            if (SameCards(cards, _cards)) return;
+
+            var currentId = HasCard && _index >= 0 && _index < _cards.Count
+                ? _cards[_index].QuestionnaireId
+                : (int?)null;
+
+            _cards = cards;
+
+            if (currentId is int id)
+            {
+                var newIndex = -1;
+                for (var i = 0; i < cards.Count; i++)
+                {
+                    if (cards[i].QuestionnaireId == id) { newIndex = i; break; }
+                }
+
+                if (newIndex >= 0)
+                {
+                    _index = newIndex;
+                    ShowCurrent();
+                    return;
+                }
+            }
+
+            _index = 0;
+            CanGoBack = false;
+            ErrorMessage = null;
+            ShowCurrent();
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+        catch (Exception)
+        {
+        }
+        finally
+        {
+            _refreshing = false;
+        }
+    }
+
+    private static bool SameCards(IReadOnlyList<FeedCardDto> a, IReadOnlyList<FeedCardDto> b)
+    {
+        if (a.Count != b.Count) return false;
+        for (var i = 0; i < a.Count; i++)
+        {
+            var x = a[i];
+            var y = b[i];
+            if (x.QuestionnaireId != y.QuestionnaireId
+                || x.Title != y.Title
+                || x.Description != y.Description
+                || x.AuthorName != y.AuthorName
+                || x.AuthorGroup != y.AuthorGroup
+                || x.Deadline != y.Deadline
+                || x.EventName != y.EventName
+                || x.AuthorAvatarUrl != y.AuthorAvatarUrl
+                || !x.Tags.SequenceEqual(y.Tags))
+                return false;
+        }
+        return true;
+    }
+
     // карточка по _index или пустое состояние.
     private void ShowCurrent()
     {
@@ -152,11 +223,11 @@ public partial class FeedViewModel : ObservableObject
         ShowCurrent();
     }
 
-    // "Откликнуться" - загрушка
+    // "Откликнуться"
     [RelayCommand]
     private async Task Respond() => await DecideAsync("like");
 
-    // "Скип" - заглушка
+    // "Скип"
     [RelayCommand]
     private async Task Skip() => await DecideAsync("skip");
 

@@ -26,6 +26,8 @@ public partial class ShellViewModel : ObservableObject
     private readonly ChatsViewModel _chats;
     private readonly ProfileViewModel _profile;
     private readonly DispatcherTimer _healthTimer;
+    private readonly DispatcherTimer _refreshTimer;
+    private bool _pageRefreshing;
     private bool _healthChecking;
 
     public ShellViewModel(ApiClient api, TokenStore tokens, UserProfileDto user)
@@ -59,6 +61,9 @@ public partial class ShellViewModel : ObservableObject
         _healthTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         _healthTimer.Tick += async (_, _) => await CheckServerAsync();
         _healthTimer.Start();
+        _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+        _refreshTimer.Tick += async (_, _) => await RefreshCurrentPageAsync();
+        _refreshTimer.Start();
         _ = LoadAvatarAsync();
         _ = CheckServerAsync();
     }
@@ -111,8 +116,59 @@ public partial class ShellViewModel : ObservableObject
             ShellTab.Profile => _profile,
             _ => _feed
         };
-        if (value == ShellTab.Profile)
-            _=_profile.LoadMatchesAsync();
+
+        if (value == ShellTab.Feed)
+        {
+            _ = _feed.RefreshAsync();
+        }
+        else if (value == ShellTab.Profile)
+        {
+            _ = _profile.LoadMatchesAsync();
+            _ = _profile.RefreshQuestionnairesAsync();
+        }
+    }
+
+    private async Task RefreshCurrentPageAsync()
+    {
+        if (_pageRefreshing) return;
+        _pageRefreshing = true;
+        try
+        {
+            if (SelectedTab == ShellTab.Feed)
+                await _feed.RefreshAsync();
+            else if (SelectedTab == ShellTab.Profile)
+                await _profile.RefreshQuestionnairesAsync();
+        }
+        finally
+        {
+            _pageRefreshing = false;
+        }
+    }
+
+    [RelayCommand]
+    private void ShowFeed()
+    {
+        if (SelectedTab == ShellTab.Feed)
+            _ = _feed.RefreshAsync();
+        else
+            SelectedTab = ShellTab.Feed;
+    }
+
+    [RelayCommand]
+    private void ShowChats() => SelectedTab = ShellTab.Chats;
+
+    [RelayCommand]
+    private void ShowProfile()
+    {
+        if (SelectedTab == ShellTab.Profile)
+        {
+            _ = _profile.LoadMatchesAsync();
+            _ = _profile.RefreshQuestionnairesAsync();
+        }
+        else
+        {
+            SelectedTab = ShellTab.Profile;
+        }
     }
 
     [ObservableProperty]
@@ -161,17 +217,9 @@ public partial class ShellViewModel : ObservableObject
     public void StopMonitoring()
     {
         _healthTimer.Stop();
+        _refreshTimer.Stop();
         _chats.Stop();
         Notifications.Stop();
         
     }
-
-    [RelayCommand]
-    private void ShowFeed() => SelectedTab = ShellTab.Feed;
-
-    [RelayCommand]
-    private void ShowChats() => SelectedTab = ShellTab.Chats;
-
-    [RelayCommand]
-    private void ShowProfile() => SelectedTab = ShellTab.Profile;
 }

@@ -190,5 +190,9 @@
             <views:QuestionnaireEditorView DataContext="{Binding Profile}" />
         </Border>
 
+        <!-- Модалка взаимного отклика -->
+        <views:MatchModalView Grid.Row="0" Grid.RowSpan="2"
+                              DataContext="{Binding Notifications}" />
+
     </Grid>
 </UserControl>
