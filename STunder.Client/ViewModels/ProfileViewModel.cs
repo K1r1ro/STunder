@@ -52,13 +52,14 @@ public partial class ProfileViewModel : ObservableObject
     private List<string> _allTags = new();
     private int _editingId;
     private bool _isDeleting;
+    private bool _questionnairesLoading;
 
     public ProfileViewModel(ApiClient api, UserProfileDto user)
     {
         _api = api;
         User = user;
         _ = LoadAvatarAsync();
-        _ = LoadQuestionnairesAsync();
+        _ = RefreshQuestionnairesAsync();
         _ = LoadAllTagsAsync();
 
         // Теги профиля из БД
@@ -234,14 +235,19 @@ public partial class ProfileViewModel : ObservableObject
 
     // Загрузка анкет и тегов
 
-    private async Task LoadQuestionnairesAsync()
+    public async Task RefreshQuestionnairesAsync()
     {
+        if (_questionnairesLoading || IsEditorOpen) return;
+        _questionnairesLoading = true;
         try
         {
             var list = await _api.GetMyQuestionnairesAsync();
+            var items = list.Select(ToItem).ToList();
+            if (SameQuestionnaires(Questionnaires, items)) return;
+
             Questionnaires.Clear();
-            foreach (var q in list)
-                Questionnaires.Add(ToItem(q));
+            foreach (var item in items)
+                Questionnaires.Add(item);
             NotifyQuestionnairesChanged();
         }
         catch (UnauthorizedAccessException)
@@ -250,6 +256,30 @@ public partial class ProfileViewModel : ObservableObject
         catch (Exception)
         {
         }
+        finally
+        {
+            _questionnairesLoading = false;
+        }
+    }
+
+    private static bool SameQuestionnaires(IReadOnlyList<MyQuestionnaire> a, IReadOnlyList<MyQuestionnaire> b)
+    {
+        if (a.Count != b.Count) return false;
+        for (var i = 0; i < a.Count; i++)
+        {
+            var x = a[i];
+            var y = b[i];
+            if (x.Id != y.Id
+                || x.Title != y.Title
+                || x.Description != y.Description
+                || x.Deadline != y.Deadline
+                || x.EventName != y.EventName
+                || x.Status != y.Status
+                || x.ResponsesCount != y.ResponsesCount
+                || !x.Tags.SequenceEqual(y.Tags))
+                return false;
+        }
+        return true;
     }
 
     private async Task LoadAllTagsAsync()
