@@ -11,8 +11,8 @@
         <StackPanel Orientation="Horizontal" Spacing="12"
                     HorizontalAlignment="Left" VerticalAlignment="Top"
                     Margin="72,56,0,0">
-            <Ellipse Width="28" Height="28" Fill="{DynamicResource LogoFillBrush}"
-                     VerticalAlignment="Center" />
+            <Image Width="28" Height="28" Source="/Assets/app-icon.png"
+                   Stretch="Uniform" VerticalAlignment="Center" />
             <TextBlock Text="STunder"
                        FontSize="20" FontWeight="Bold"
                        Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />

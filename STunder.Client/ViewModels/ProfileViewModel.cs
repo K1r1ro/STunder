@@ -119,7 +119,7 @@ public partial class ProfileViewModel : ObservableObject
     }
 
     // "О себе" из бд
-    public string AboutText => string.IsNullOrWhiteSpace(User.Description) ? "Пока не заполнено" : User.Description!;
+    public string AboutText => string.IsNullOrWhiteSpace(User.Description) ? "Не заполнено" : User.Description!;
     // Применить обновлённый профиль после сохранения
     public void ApplyProfile(UserProfileDto profile)
     {
