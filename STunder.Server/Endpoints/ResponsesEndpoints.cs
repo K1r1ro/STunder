@@ -121,23 +121,37 @@ internal static class ResponsesEndpoints
             if (mainGroup.Members.All(m => m.UserId != response.CandidateId))
                 mainGroup.Members.Add(new GroupMember { Group = mainGroup, User = response.Candidate, Role = false });
 
-            // Владелец нужен как отслеживаемая сущность, чтобы добавить его участником личного чата.
+            // Владелец нужен как отслеживаемая сущность: как участник личного чата и для имени в уведомлении.
             var owner = await db.Users.FirstAsync(u => u.Id == user.Id, ct);
 
-            // Личный чат владельца и кандидата.
-            var personal = new Group
+            // Ищем уже существующий личный чат между этими же двумя людьми.
+            // Если пара уже общалась по другой анкете, новый чат не создаём, а переиспользуем старый.
+            var personal = await db.Groups
+                .Include(g => g.Members)
+                .FirstOrDefaultAsync(g =>
+                    g.Type == "personal" &&
+                    !g.IsDeleted &&
+                    g.Members.Count() == 2 &&
+                    g.Members.Any(m => m.UserId == owner.Id) &&
+                    g.Members.Any(m => m.UserId == response.CandidateId), ct);
+
+            if (personal is null)
             {
-                QuestionnaireId = response.QuestionnaireId,
-                Type = "personal",
-                Title = FormatName(response.Candidate.LastName, response.Candidate.FirstName), // «Имя Фамилия»
-                CreatedAt = DateTime.UtcNow,
-                IsOnline = true,
-                IsDeleted = false,
-                IsHidden = false
-            };
-            personal.Members.Add(new GroupMember { Group = personal, User = owner, Role = true });
-            personal.Members.Add(new GroupMember { Group = personal, User = response.Candidate, Role = false });
-            db.Groups.Add(personal);
+                // Личный чат владельца и кандидата (создаём только если его ещё нет).
+                personal = new Group
+                {
+                    QuestionnaireId = response.QuestionnaireId,
+                    Type = "personal",
+                    Title = FormatName(response.Candidate.LastName, response.Candidate.FirstName), // «Имя Фамилия»
+                    CreatedAt = DateTime.UtcNow,
+                    IsOnline = true,
+                    IsDeleted = false,
+                    IsHidden = false
+                };
+                personal.Members.Add(new GroupMember { Group = personal, User = owner, Role = true });
+                personal.Members.Add(new GroupMember { Group = personal, User = response.Candidate, Role = false });
+                db.Groups.Add(personal);
+            }
 
             response.Status = "accepted";
             response.DecidedAt = DateTime.UtcNow;

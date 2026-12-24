@@ -31,11 +31,12 @@ internal static class ChatsEndpoints
                 .Where(g => !g.IsDeleted && g.Members.Any(m => m.UserId == user.Id)) // чат не удален  есть ли в группе 
                 .Where(g => !hasBranch || g.Questionnaire.Owner.Branch == branch) // Только чаты анкет из своего филиала (если филиал известен).
 
-                .Where(g => g.Type != "personal" || db.Groups.Any(main =>                // Личный чат доступен, только если пользователь также в общем чате этой анкеты.
-                    main.QuestionnaireId == g.QuestionnaireId &&
-                    main.Type == "group" &&
-                    !main.IsDeleted &&
-                    main.Members.Any(mm => mm.UserId == user.Id)))
+                // Личный чат виден, пока по нему есть хотя бы один принятый отклик с неудалённой анкетой.
+                // Один общий личный чат пары остаётся виден, даже если одна из анкет удалена, а вторая ещё активна.
+                .Where(g => g.Type != "personal" || db.Responses.Any(r =>
+                    r.GroupId == g.Id &&
+                    r.Status == "accepted" &&
+                    !r.Questionnaire.IsDeleted))
                 .Select(g => new 
                 {
                     g.Id,
@@ -362,14 +363,14 @@ internal static class ChatsEndpoints
 
         if (chat.Type == "personal")
         {
-            var inMainGroup = await db.Groups
-                .AnyAsync(g =>
-                    g.QuestionnaireId == chat.QuestionnaireId &&
-                    g.Type == "group" &&
-                    !g.IsDeleted &&
-                    g.Members.Any(m => m.UserId == user.Id), ct);
+            // Личный чат доступен, пока жив хотя бы один принятый отклик, породивший его.
+            var hasActiveResponse = await db.Responses
+                .AnyAsync(r =>
+                    r.GroupId == chat.Id &&
+                    r.Status == "accepted" &&
+                    !r.Questionnaire.IsDeleted, ct);
 
-            if (!inMainGroup)
+            if (!hasActiveResponse)
                 return null;
         }
 
