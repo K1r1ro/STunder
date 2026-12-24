@@ -53,6 +53,20 @@ internal static class ChatsEndpoints
                             .Where(m => m.UserId != user.Id)
                             .Select(m => m.User.AvatarUrl)
                             .FirstOrDefault()
+                        : null,
+                    // personal — имя собеседника (того, кто НЕ текущий пользователь), чтобы название чата было одинаково верным для обеих сторон.
+                    // В БД в Title личного чата лежит имя кандидата, поэтому кандидат видел своё же имя.
+                    OtherLastName = g.Type == "personal"
+                        ? g.Members
+                            .Where(m => m.UserId != user.Id)
+                            .Select(m => m.User.LastName)
+                            .FirstOrDefault()
+                        : null,
+                    OtherFirstName = g.Type == "personal"
+                        ? g.Members
+                            .Where(m => m.UserId != user.Id)
+                            .Select(m => m.User.FirstName)
+                            .FirstOrDefault()
                         : null
                 })
                 .ToListAsync(ct);
@@ -93,10 +107,17 @@ internal static class ChatsEndpoints
                     if (g.LastMessageId.HasValue)
                         lastById.TryGetValue(g.LastMessageId.Value, out last);
 
+                    // Для личного чата показываем имя собеседника относительно текущего пользователя.
+                    // Если собеседника почему-то нет или имя пустое — оставляем сохранённый Title как запасной вариант.
+                    var title = g.Type == "personal"
+                        && (!string.IsNullOrWhiteSpace(g.OtherLastName) || !string.IsNullOrWhiteSpace(g.OtherFirstName))
+                        ? FormatName(g.OtherLastName ?? string.Empty, g.OtherFirstName ?? string.Empty)
+                        : g.Title;
+
                     return new ChatDto(
                         Id: g.Id,
                         Type: g.Type,
-                        Title: g.Title,
+                        Title: title,
                         QuestionnaireId: g.QuestionnaireId,
                         LastMessageText: last?.Text,
                         LastMessageAt: last is null ? null : ToUtc(last.SentAt),
@@ -220,6 +241,9 @@ internal static class ChatsEndpoints
             if (memberIds.Count > 0)
             {
                 var senderName = FormatName(user.LastName, user.FirstName);
+                // В личном чате для получателя собеседник — это отправитель, поэтому в уведомлении показываем его имя.
+                // В групповом чате название — тема анкеты (group.Title).
+                var chatTitle = group.Type == "personal" ? senderName : group.Title;
                 var snippet = message.Text.Length <= MaxMessageNotificationLength
                     ? message.Text
                     : message.Text[..MaxMessageNotificationLength] + "…";
@@ -237,7 +261,7 @@ internal static class ChatsEndpoints
                             kind = "message",
                             text = $"{senderName}: «{snippet}»",
                             chatId = chatId,
-                            chatTitle = group.Title
+                            chatTitle = chatTitle
                         })
                     });
                 }
@@ -280,6 +304,7 @@ internal static class ChatsEndpoints
                     m.User.UserJournalId,
                     m.User.LastName,
                     m.User.FirstName,
+                    m.User.MiddleName,
                     m.User.AvatarUrl,
                     m.User.IsOnline,
                     m.User.Group,
@@ -295,6 +320,9 @@ internal static class ChatsEndpoints
                 .ThenBy(m => m.FirstName)
                 .Select(m => new ChatMemberDto(
                     JournalId: m.UserJournalId,
+                    LastName: m.LastName,
+                    FirstName: m.FirstName,
+                    MiddleName: m.MiddleName,
                     Name: FormatName(m.LastName, m.FirstName),
                     AvatarUrl: m.AvatarUrl,
                     IsOnline: m.IsOnline,

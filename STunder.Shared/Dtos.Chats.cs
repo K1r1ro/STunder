@@ -30,7 +30,10 @@ public sealed record SendMessageRequest(string? Text);
 // Используется для панели профиля в личном чате и списка участников группы.
 public sealed record ChatMemberDto(
     long JournalId,                 // совпадает с UserProfileDto.JournalId
-    string Name,                    // «Имя Фамилия» — как в чатах
+    string LastName,                // части имени — как в UserProfileDto, клиент сам решает порядок
+    string FirstName,
+    string? MiddleName,             // отчества может не быть
+    string Name,                    // «Имя Фамилия» — готовое для списка участников группы
     string? AvatarUrl,
     bool IsOnline,
     string? Group,

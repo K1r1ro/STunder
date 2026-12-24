@@ -161,7 +161,8 @@ internal static class ResponsesEndpoints
                     text = $"Вы и {FormatName(owner.LastName, owner.FirstName)} совпали: отклик на анкету «{response.Questionnaire.Title}» принят, чат создан",
                     questionnaireId = response.QuestionnaireId,
                     chatId = personal.Id,
-                    chatTitle = personal.Title
+                    // Для кандидата собеседник в личном чате — владелец анкеты, поэтому название чата — имя владельца.
+                    chatTitle = FormatName(owner.LastName, owner.FirstName)
                 })
             });
             await db.SaveChangesAsync(ct);
