@@ -14,10 +14,10 @@ using STunder.Shared;
 
 namespace STunder.Client.ViewModels;
 
-// Навык в правой панели чата.
+// Навык в правой панели чата
 public sealed record ChatSkill(string Name);
 
-// Участник группового чата.
+// Участник группового чата
 public partial class ChatParticipant : ObservableObject
 {
     public ChatParticipant(string name, string subtitle, string role, string? avatarUrl = null, int avatarIndex = 0)
@@ -49,13 +49,13 @@ public partial class ChatParticipant : ObservableObject
     }
 }
 
-// Сообщение в открытом чате.
+// Сообщение в открытом чате
 public sealed record ChatMessage(int Id, string Text, string Time, bool IsMine);
 
-// Вспомогательные функции для чатов.
+// Вспомогательные функции для чатов
 internal static class ChatText
 {
-    // Инициалы для аватара: «Алексей Халиулин» -> «АХ».
+    // Инициалы для аватара
     public static string Initials(string name)
     {
         var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -64,7 +64,7 @@ internal static class ChatText
         return (parts[0][..1] + parts[1][..1]).ToUpperInvariant();
     }
 
-    // Время последнего сообщения в списке чатов.
+    // Время последнего сообщения в списке чатов
     public static string FormatListTime(DateTime? utc)
     {
         if (utc is null) return string.Empty;
@@ -75,7 +75,7 @@ internal static class ChatText
         return local.ToString("dd.MM");
     }
 
-    // Превью последнего сообщения в списке чатов.
+    // Превью последнего сообщения в списке чатов
     public static string BuildPreview(ChatDto dto, string currentUserName)
     {
         if (string.IsNullOrWhiteSpace(dto.LastMessageText)) return "Нет сообщений";
@@ -85,10 +85,10 @@ internal static class ChatText
     }
 }
 
-// Строка списка чатов (личный или групповой).
+// Строка списка чатов
 public partial class ChatItem : ObservableObject
 {
-    // Палитра градиентов для аватаров.
+    // Палитра градиентов для аватаров
     private static readonly (string From, string To)[] AvatarPalette =
     {
         ("#8B5CF6", "#5B21B6"),
@@ -149,7 +149,7 @@ public partial class ChatItem : ObservableObject
 
     public bool HasSkills => Skills.Count > 0;
 
-    // Заполнить правую панель по GET /api/chats/{id}/members.
+    // Правач панель по GET /api/chats/{id}/members.
     public void ApplyMembers(IReadOnlyList<ChatMemberDto> members, long currentJournalId)
     {
         if (IsGroup)
@@ -179,8 +179,7 @@ public partial class ChatItem : ObservableObject
     private bool _isOnline;
 
     public string StatusLine => IsGroup
-        ? (Participants.Count > 0 ? $"{Participants.Count} участников" : "Групповой чат")
-        : IsOnline ? "в сети" : "не в сети";
+        ? (Participants.Count > 0 ? $"{Participants.Count} участников" : "Групповой чат") : IsOnline ? "в сети" : "не в сети";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUnread))]
@@ -221,7 +220,7 @@ public partial class ChatItem : ObservableObject
     }
 }
 
-// Экран «Чаты» на реальном API (список, история, отправка, опрос раз в 5 с).
+// Экран "Чаты" (список, история, отправка).
 public partial class ChatsViewModel : ObservableObject
 {
     private readonly ApiClient _api;
@@ -239,7 +238,7 @@ public partial class ChatsViewModel : ObservableObject
         _currentJournalId = user.JournalId;
         _currentUserName = $"{user.FirstName} {user.LastName}".Trim();
 
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += async (_, _) => await PollAsync();
         _timer.Start();
 
@@ -271,13 +270,11 @@ public partial class ChatsViewModel : ObservableObject
     public bool HasChats => Chats.Count > 0;
     public bool HasSelectedChat => SelectedChat is not null;
     public string EmptyTitle => HasChats ? "Пока ни одного сообщения" : "Чатов пока нет";
-    public string EmptySubtitle => HasChats
-        ? "Напишите первым — это отличный способ начать"
-        : "Чаты появятся после взаимного отклика на анкету";
+    public string EmptySubtitle => HasChats ? "Напишите первым — это отличный способ начать" : "Чаты появятся после взаимного отклика на анкету";
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
-    // Остановить опрос (при выходе из аккаунта).
+    // Остановить опрос при выходе из аккаунта
     public void Stop() => _timer.Stop();
 
     public async Task OpenChatAsync(int chatId)
@@ -495,7 +492,7 @@ public partial class ChatsViewModel : ObservableObject
         }
     }
 
-    // Заглушки кнопок правой панели: API для них пока нет.
+    // Заглушки кнопок правой панели
     [RelayCommand]
     private void Report()
     {
