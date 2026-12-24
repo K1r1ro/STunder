@@ -232,7 +232,7 @@ public partial class ProfileViewModel : ObservableObject
     [RelayCommand]
     private void Logout() => LogoutRequested?.Invoke();
 
-    // ================== Загрузка анкет и тегов ==================
+    // Загрузка анкет и тегов
 
     private async Task LoadQuestionnairesAsync()
     {
@@ -282,7 +282,7 @@ public partial class ProfileViewModel : ObservableObject
         OnPropertyChanged(nameof(ResponsesCount));
     }
 
-    // ================== Модалка создания/редактирования ==================
+    // Модалка создания/редактирования
 
     [ObservableProperty]
     private bool _isEditorOpen;

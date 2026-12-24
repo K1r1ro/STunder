@@ -27,7 +27,7 @@
             <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
         </Style>
 
-        <!-- Акцентная полоса выбранного чата -->
+        <!-- Полоса выбранного чата -->
         <Style Selector="Border.accent">
             <Setter Property="Background" Value="Transparent" />
         </Style>

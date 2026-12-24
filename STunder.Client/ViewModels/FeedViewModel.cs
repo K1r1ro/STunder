@@ -152,11 +152,11 @@ public partial class FeedViewModel : ObservableObject
         ShowCurrent();
     }
 
-    // "Откликнуться" - загрушка
+    // "Откликнуться"
     [RelayCommand]
     private async Task Respond() => await DecideAsync("like");
 
-    // "Скип" - заглушка
+    // "Скип"
     [RelayCommand]
     private async Task Skip() => await DecideAsync("skip");
 
