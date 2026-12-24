@@ -14,7 +14,7 @@ namespace STunder.Client.Services;
 
 public partial class ApiClient
 {
-    private const string FallbackServerUrl = "http://localhost:5080"; //адрес на случай, если appsettings.json не найден
+    private const string FallbackServerUrl = "http://192.168.88.180:5080"; //адрес на случай, если appsettings.json не найден
 
     private readonly HttpClient _http;
     private readonly TokenStore? _tokens;
