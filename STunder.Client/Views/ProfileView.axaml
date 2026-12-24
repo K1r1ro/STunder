@@ -195,17 +195,29 @@
                                                     </StackPanel>
                                                 </StackPanel>
 
-                                                <Button Grid.Column="1" Classes="ghost"
-                                                        Padding="12,6" VerticalAlignment="Center"
-                                                        Command="{Binding $parent[ItemsControl].((vm:ProfileViewModel)DataContext).EditQuestionnaireCommand}"
-                                                        CommandParameter="{Binding}">
-                                                    <TextBlock Text="Редактировать" FontSize="12" />
-                                                </Button>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                                            Spacing="8" VerticalAlignment="Center">
+                                                    <Button Classes="ghost" Padding="12,6"
+                                                            Command="{Binding $parent[ItemsControl].((vm:ProfileViewModel)DataContext).EditQuestionnaireCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <TextBlock Text="Редактировать" FontSize="12" />
+                                                    </Button>
+                                                    <Button Classes="danger" Padding="10,6"
+                                                            Command="{Binding $parent[ItemsControl].((vm:ProfileViewModel)DataContext).DeleteQuestionnaireCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <TextBlock Text="Удалить" FontSize="12" />
+                                                    </Button>
+                                                </StackPanel>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                            <TextBlock Text="{Binding QuestionnaireError}"
+                                       IsVisible="{Binding HasQuestionnaireError}"
+                                       Foreground="{DynamicResource DangerBrush}"
+                                       FontSize="12" TextWrapping="Wrap"
+                                       Margin="4,4,4,0" />
 
                             <TextBlock Text="У вас пока нет анкет"
                                        IsVisible="{Binding IsEmptyQuestionnaires}"

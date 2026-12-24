@@ -8,6 +8,40 @@
         <Style Selector="Button.nav">
             <Setter Property="BorderThickness" Value="0" />
         </Style>
+
+        <!-- Панель уведомлений -->
+        <Style Selector="Border.notifpanel">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="RenderTransform" Value="translate(0px, -14px) scale(0.96)" />
+            <Setter Property="RenderTransformOrigin" Value="100%, 0%" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.notifpanel.open">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="RenderTransform" Value="translate(0px, 0px) scale(1)" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+        </Style>
+
+        <!-- Затемнение под панелью -->
+        <Style Selector="Border.notifbackdrop">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.notifbackdrop.open">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+        </Style>
     </UserControl.Styles>
 
     <Grid RowDefinitions="Auto,*" Background="{DynamicResource AppBackgroundBrush}">
@@ -61,7 +95,8 @@
                             Orientation="Horizontal"
                             Spacing="16"
                             VerticalAlignment="Center">
-                    <Button Classes="icon" Padding="6">
+                    <Button Classes="icon" Padding="6"
+                            Command="{Binding Notifications.ToggleCommand}">
                         <Grid Width="22" Height="22">
                             <Path Width="18" Height="18" Stretch="Uniform"
                                   Fill="{DynamicResource IconBrush}"
@@ -69,7 +104,8 @@
                             <Ellipse Width="7" Height="7"
                                      Fill="{DynamicResource BellDotBrush}"
                                      HorizontalAlignment="Right" VerticalAlignment="Top"
-                                     Margin="0,1,0,0" />
+                                     Margin="0,1,0,0"
+                                     IsVisible="{Binding Notifications.HasUnread}" />
                         </Grid>
                     </Button>
                     <Ellipse Width="36" Height="36" Fill="{DynamicResource LogoFillBrush}"
@@ -116,6 +152,35 @@
                 IsVisible="{Binding IsSettingsOpen}"
                 Background="{DynamicResource OverlayBrush}">
             <views:SettingsView DataContext="{Binding Settings}" />
+        </Border>
+            <!-- Обучение -->
+        <Border Grid.Row="0" Grid.RowSpan="2"
+                IsVisible="{Binding IsOnboardingOpen}"
+                Background="{DynamicResource OverlayBrush}">
+            <views:OnboardingView />
+        </Border>
+
+        <!-- Уведомления- затемнение и панель -->
+        <Border Grid.Row="0" Grid.RowSpan="2"
+                Classes="notifbackdrop"
+                Classes.open="{Binding Notifications.IsOpen}"
+                Background="#66000000"
+                PointerPressed="OnNotificationsBackdropPressed" />
+
+        <Border Grid.Row="0" Grid.RowSpan="2"
+                Classes="notifpanel"
+                Classes.open="{Binding Notifications.IsOpen}"
+                HorizontalAlignment="Right" VerticalAlignment="Top"
+                Margin="0,64,24,0">
+            <views:NotificationsView DataContext="{Binding Notifications}" />
+        </Border>
+
+        <!-- Мини-профиль откликнувшегося -->
+        <Border Grid.Row="0" Grid.RowSpan="2"
+                IsVisible="{Binding Notifications.IsProfileOpen}"
+                Background="#99000000"
+                PointerPressed="OnMiniProfileBackdropPressed">
+            <views:MiniProfileView DataContext="{Binding Notifications}" />
         </Border>
 
         <!-- Модалка создания-редактирования анкеты -->

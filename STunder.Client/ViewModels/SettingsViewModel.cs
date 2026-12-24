@@ -2,10 +2,12 @@ using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using System.Linq;
+using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Avalonia.Media.Imaging;
 using STunder.Shared;
+using STunder.Client.Services;
 
 namespace STunder.Client.ViewModels;
 
@@ -21,10 +23,15 @@ public enum InterfaceScale { Compact, Medium, Large }
 // Модалка "Настройки"
 public partial class SettingsViewModel : ObservableObject
 {
-    public SettingsViewModel(UserProfileDto user)
+    private const int MaxDescriptionLength = 500;
+    private const int MaxTagLength = 50;
+    private readonly ApiClient _api;
+    public SettingsViewModel(ApiClient api, UserProfileDto user)
     {
+        _api = api;
         User = user;
         _ = LoadAvatarAsync();
+        _showTooltips = OnboardingStore.IsEnabled;
 
         // Навыки-заглушки
         foreach (var tag in user.Tags ?? Array.Empty<string>())
@@ -34,11 +41,12 @@ public partial class SettingsViewModel : ObservableObject
         AboutText = user.Description ?? string.Empty;
     }
 
-    public UserProfileDto User { get; }
+    public UserProfileDto User { get; private set; }
 
     // События для ShellViewModel
     public event Action? CloseRequested;
     public event Action? LogoutRequested;
+    public event Action<UserProfileDto>? ProfileUpdated;
 
     // Навигация
     [ObservableProperty]
@@ -117,7 +125,7 @@ public partial class SettingsViewModel : ObservableObject
         AvatarImage = await AvatarLoader.LoadAsync(User.AvatarUrl);
     }
 
-    [ObservableProperty]
+        [ObservableProperty]
     private string _aboutText = string.Empty;
 
     [ObservableProperty]
@@ -125,14 +133,130 @@ public partial class SettingsViewModel : ObservableObject
 
     public ObservableCollection<FeedTag> Skills { get; } = new();
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasProfileError))]
+    private string _profileError = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasProfileSuccess))]
+    private string _profileSuccess = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSaveProfile))]
+    private bool _isProfileSaving;
+
+    public bool HasProfileError => !string.IsNullOrWhiteSpace(ProfileError);
+    public bool HasProfileSuccess => !string.IsNullOrWhiteSpace(ProfileSuccess);
+    public bool CanSaveProfile => !IsProfileSaving;
+
     [RelayCommand]
     private void AddTag()
     {
         var name = NewTag.Trim();
         if (name.Length == 0) return;
-        if (Skills.Any(t => t.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) return;
+        if (name.Length > MaxTagLength)
+        {
+            ProfileSuccess = string.Empty;
+            ProfileError = $"Название навыка не должно быть длиннее {MaxTagLength} символов";
+            return;
+        }
+        if (Skills.Any(t => t.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+        {
+            NewTag = string.Empty;
+            return;
+        }
+
         Skills.Add(new FeedTag(name));
         NewTag = string.Empty;
+        ProfileError = string.Empty;
+        ProfileSuccess = string.Empty;
+    }
+
+    [RelayCommand]
+    private void RemoveTag(FeedTag? tag)
+    {
+        if (tag is null) return;
+        Skills.Remove(tag);
+        ProfileError = string.Empty;
+        ProfileSuccess = string.Empty;
+    }
+
+    [RelayCommand]
+    private async Task SaveProfile()
+    {
+        if (IsProfileSaving) return;
+
+        var description = (AboutText ?? string.Empty).Trim();
+        var tags = Skills.Select(t => t.Name).ToList();
+
+        ProfileError = string.Empty;
+        ProfileSuccess = string.Empty;
+
+        if (description.Length > MaxDescriptionLength)
+        {
+            ProfileError = $"Описание не должно быть длиннее {MaxDescriptionLength} символов";
+            return;
+        }
+        if (tags.Any(t => t.Length > MaxTagLength))
+        {
+            ProfileError = $"Название навыка не должно быть длиннее {MaxTagLength} символов";
+            return;
+        }
+
+        IsProfileSaving = true;
+        try
+        {
+            var saved = await _api.UpdateProfileAsync(new UpdateProfileRequest(
+                Description: string.IsNullOrWhiteSpace(description) ? null : description,
+                Tags: tags));
+
+            User = saved;
+            AboutText = saved.Description ?? string.Empty;
+            Skills.Clear();
+            foreach (var tag in saved.Tags ?? Array.Empty<string>())
+            {
+                if (!string.IsNullOrWhiteSpace(tag))
+                    Skills.Add(new FeedTag(tag));
+            }
+
+            ProfileSuccess = "Профиль сохранён";
+            ProfileUpdated?.Invoke(saved);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            ProfileError = "Сессия истекла. Войдите заново.";
+        }
+        catch (Exception ex)
+        {
+            ProfileError = ExtractError(ex);
+        }
+        finally
+        {
+            IsProfileSaving = false;
+        }
+    }
+
+    private static string ExtractError(Exception ex)
+    {
+        var message = ex.Message;
+        var start = message.IndexOf('{');
+        if (start >= 0)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(message[start..]);
+                if (doc.RootElement.TryGetProperty("error", out var error)
+                    && error.ValueKind == JsonValueKind.String)
+                {
+                    var text = error.GetString();
+                    if (!string.IsNullOrWhiteSpace(text)) return text!;
+                }
+            }
+            catch (JsonException)
+            {
+            }
+        }
+        return string.IsNullOrWhiteSpace(message) ? "Не удалось сохранить профиль" : message;
     }
 
     // Уведомления
@@ -214,6 +338,12 @@ public partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty] private bool _reduceAnimations;
     [ObservableProperty] private bool _showTooltips = true;
+
+    partial void OnShowTooltipsChanged(bool value)
+    {
+        if (value) OnboardingStore.EnableOnce();
+        else OnboardingStore.Disable();
+    }
 
     private Avalonia.Threading.DispatcherTimer? _themeTimer;
 

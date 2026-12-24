@@ -51,6 +51,7 @@ public partial class ProfileViewModel : ObservableObject
     private readonly ApiClient _api;
     private List<string> _allTags = new();
     private int _editingId;
+    private bool _isDeleting;
 
     public ProfileViewModel(ApiClient api, UserProfileDto user)
     {
@@ -66,10 +67,10 @@ public partial class ProfileViewModel : ObservableObject
             if (!string.IsNullOrWhiteSpace(tag)) Tags.Add(new FeedTag(tag));
         }
 
-        MatchesCount = 1;
+        _=LoadMatchesAsync();
     }
 
-    public UserProfileDto User { get; }
+    public UserProfileDto User { get; private set; }
 
     // Событие пользователь нажал "Выйти"
     public event Action? LogoutRequested;
@@ -118,6 +119,28 @@ public partial class ProfileViewModel : ObservableObject
 
     // "О себе" из бд
     public string AboutText => string.IsNullOrWhiteSpace(User.Description) ? "Пока не заполнено" : User.Description!;
+    // Применить обновлённый профиль после сохранения
+    public void ApplyProfile(UserProfileDto profile)
+    {
+        User = profile;
+
+        Tags.Clear();
+        foreach (var tag in profile.Tags ?? Array.Empty<string>())
+        {
+            if (!string.IsNullOrWhiteSpace(tag))
+                Tags.Add(new FeedTag(tag));
+        }
+
+        OnPropertyChanged(nameof(User));
+        OnPropertyChanged(nameof(FullName));
+        OnPropertyChanged(nameof(Initials));
+        OnPropertyChanged(nameof(GroupLine));
+        OnPropertyChanged(nameof(AgeLine));
+        OnPropertyChanged(nameof(CohortLine));
+        OnPropertyChanged(nameof(HasAvatarUrl));
+        OnPropertyChanged(nameof(AboutText));
+        OnPropertyChanged(nameof(PreviewGroup));
+    }
 
     // Теги профиля и список анкет
     public ObservableCollection<FeedTag> Tags { get; } = new();
@@ -128,7 +151,23 @@ public partial class ProfileViewModel : ObservableObject
 
     // Статистика: отклики считаем по реальным анкетам, мэтчи пока заглушка
     public int ResponsesCount => Questionnaires.Sum(q => q.ResponsesCount);
-    public int MatchesCount { get; }
+    [ObservableProperty]
+    private int _matchesCount;
+
+    public async Task LoadMatchesAsync()
+    {
+        try
+        {
+            var chats = await _api.GetChatsAsync();
+            MatchesCount = chats.Count(c => c.Type == "personal");
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+        catch (Exception)
+        {
+        }
+    }
     public int QuestionnairesCount => Questionnaires.Count;
 
     // "Открыть настройки"
@@ -145,6 +184,48 @@ public partial class ProfileViewModel : ObservableObject
     private void EditQuestionnaire(MyQuestionnaire? item)
     {
         if (item is not null) OpenEditor(item);
+    }
+
+    public void OpenQuestionnaireById(int id)
+    {
+        var item = Questionnaires.FirstOrDefault(q => q.Id == id);
+        if (item is not null) EditQuestionnaire(item);
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasQuestionnaireError))]
+    private string _questionnaireError = string.Empty;
+
+    public bool HasQuestionnaireError => !string.IsNullOrWhiteSpace(QuestionnaireError);
+
+    [RelayCommand]
+    private async Task DeleteQuestionnaire(MyQuestionnaire? item)
+    {
+        if (item is null || _isDeleting) return;
+
+        _isDeleting = true;
+        QuestionnaireError = string.Empty;
+        try
+        {
+            await _api.DeleteQuestionnaireAsync(item.Id);
+
+            Questionnaires.Remove(item);
+            if (IsEditorOpen && _editingId == item.Id)
+                IsEditorOpen = false;
+            NotifyQuestionnairesChanged();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            QuestionnaireError = "Сессия истекла. Войдите заново.";
+        }
+        catch (Exception ex)
+        {
+            QuestionnaireError = ExtractError(ex);
+        }
+        finally
+        {
+            _isDeleting = false;
+        }
     }
 
     // "Выйти" App чистит токен и показывает вход

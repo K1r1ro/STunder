@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:STunder.Client.ViewModels"
+             x:Class="STunder.Client.Views.OnboardingView"
+             x:DataType="vm:ShellViewModel">
+
+    <Border Width="560"
+            HorizontalAlignment="Center" VerticalAlignment="Center"
+            Background="{DynamicResource SettingsModalBgBrush}"
+            BorderBrush="{DynamicResource SettingsRowBorderBrush}"
+            BorderThickness="1" CornerRadius="20" Padding="28"
+            BoxShadow="0 20 50 0 #55000000">
+        <StackPanel Spacing="18">
+            <StackPanel Spacing="6">
+                <TextBlock Text="Как пользоваться анкетами"
+                           FontSize="22" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="Коротко о том, как найти собеседника по интересам."
+                           FontSize="13" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+            </StackPanel>
+
+            <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border Width="34" Height="34" CornerRadius="10"
+                            Background="{DynamicResource AccentSoftBrush}"
+                            BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1"
+                            VerticalAlignment="Top">
+                        <TextBlock Text="1" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentTextBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="Листайте анкеты во вкладке «Анкеты»"
+                                   FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="В анкете видны навыки, интересы, дедлайн и мероприятие. Свайп или клик влево — «Скип», вправо — «Откликнуться»."
+                                   FontSize="13" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border Width="34" Height="34" CornerRadius="10"
+                            Background="{DynamicResource AccentSoftBrush}"
+                            BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1"
+                            VerticalAlignment="Top">
+                        <TextBlock Text="2" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentTextBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="Взаимный отклик открывает чат"
+                                   FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Если человек взаимно откликнулся, появится чат во вкладке «Чаты» — можно общаться и договариваться о встрече."
+                                   FontSize="13" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border Width="34" Height="34" CornerRadius="10"
+                            Background="{DynamicResource AccentSoftBrush}"
+                            BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1"
+                            VerticalAlignment="Top">
+                        <TextBlock Text="3" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentTextBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="Создайте свою анкету"
+                                   FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Во вкладке «Профиль» → «Мои анкеты» нажмите «Создать анкету»: укажите тему, описание, теги, дедлайн и мероприятие. Тумблер «Отображать в рекомендациях» управляет статусом анкеты."
+                                   FontSize="13" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <Border Height="1" Background="{DynamicResource SettingsRowBorderBrush}" />
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock Text="Это окно можно открыть снова в «Настройки → Внешний вид»"
+                           FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+                <Button Grid.Column="1" Classes="primary" Content="Понятно"
+                        FontWeight="Normal" Padding="20,9"
+                        Command="{Binding CloseOnboardingCommand}" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>
