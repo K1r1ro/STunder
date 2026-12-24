@@ -121,6 +121,8 @@ public partial class NotificationsViewModel : ObservableObject
     private bool _loading;
     private bool _polling;
     private bool _matchChecking;
+    private int _maxNotificationId;
+    private bool _notificationsInitialized;
     private readonly HashSet<int> _handledMatchIds = new();
     private int _profileVersion;
 
@@ -565,6 +567,11 @@ public partial class NotificationsViewModel : ObservableObject
         try
         {
             var list = await _api.GetNotificationsAsync();
+            var maxId = list.Count == 0 ? 0 : list.Max(n => n.Id);
+            if (_notificationsInitialized && maxId > _maxNotificationId)
+                NotificationSound.Play();
+            _maxNotificationId = maxId;
+            _notificationsInitialized = true;
             UnreadCount = list.Count(n => !n.IsRead);
 
             if (!IsMatchOpen && !_matchChecking)
