@@ -207,9 +207,25 @@ internal static class GroupsEndpoints
 
             questionnaire.IsDeleted = true;
 
-            // Все чаты анкеты (общий и личные) скрываются из списка чатов.
+            // Все чаты анкеты (общий и личные) скрываются из списка чатов,
+            // кроме личного чата, который переиспользуется другой активной анкетой этой же пары.
             foreach (var group in questionnaire.Groups.Where(g => !g.IsDeleted))
+            {
+                if (group.Type == "personal")
+                {
+                    var linkedToOtherActive = await db.Responses
+                        .AnyAsync(r =>
+                            r.GroupId == group.Id &&
+                            r.QuestionnaireId != questionnaire.Id &&
+                            r.Status == "accepted" &&
+                            !r.Questionnaire.IsDeleted, ct);
+
+                    if (linkedToOtherActive)
+                        continue; // чат ещё нужен паре по другой анкете — не скрываем
+                }
+
                 group.IsDeleted = true;
+            }
 
             await db.SaveChangesAsync(ct);
             return Results.NoContent();
