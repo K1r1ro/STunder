@@ -74,6 +74,11 @@
         <Style Selector="TextBlock.msgtext">
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         </Style>
+        <Style Selector="TextBlock.msgsender">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+        </Style>
         <Style Selector="Border.bubble.mine TextBlock.msgtext">
             <Setter Property="Foreground" Value="White" />
         </Style>
@@ -284,6 +289,8 @@
                                     <Border Classes="bubble" Classes.mine="{Binding IsMine}"
                                             MaxWidth="440" Margin="0,0,0,2">
                                         <StackPanel Spacing="3">
+                                            <TextBlock Classes="msgsender" Text="{Binding SenderName}"
+                                                       IsVisible="{Binding ShowSender}" />
                                             <TextBlock Classes="msgtext" Text="{Binding Text}" TextWrapping="Wrap"
                                                        FontSize="13" />
                                             <TextBlock Classes="msgtime" Text="{Binding Time}" />

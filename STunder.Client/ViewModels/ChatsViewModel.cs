@@ -50,7 +50,7 @@ public partial class ChatParticipant : ObservableObject
 }
 
 // Сообщение в открытом чате
-public sealed record ChatMessage(int Id, string Text, string Time, bool IsMine);
+public sealed record ChatMessage(int Id, string Text, string Time, bool IsMine, string SenderName, bool ShowSender);
 
 // Вспомогательные функции для чатов
 internal static class ChatText
@@ -436,7 +436,7 @@ public partial class ChatsViewModel : ObservableObject
             {
                 if (dto.Id <= _lastMessageId) continue;
                 _lastMessageId = dto.Id;
-                Messages.Add(ToMessage(dto));
+                Messages.Add(ToMessage(dto, chat.IsGroup));
             }
 
             OnPropertyChanged(nameof(HasMessages));
@@ -450,11 +450,17 @@ public partial class ChatsViewModel : ObservableObject
         }
     }
 
-    private ChatMessage ToMessage(MessageDto dto) => new(
-        dto.Id,
-        dto.Text,
-        dto.SentAt.ToLocalTime().ToString("HH:mm"),
-        dto.SenderJournalId == _currentJournalId);
+    private ChatMessage ToMessage(MessageDto dto, bool isGroup)
+    {
+        var isMine = dto.SenderJournalId == _currentJournalId;
+        return new(
+            dto.Id,
+            dto.Text,
+            dto.SentAt.ToLocalTime().ToString("HH:mm"),
+            isMine,
+            dto.SenderName,
+            isGroup && !isMine);
+    }
 
     [RelayCommand]
     private async Task SendMessage()
@@ -472,7 +478,7 @@ public partial class ChatsViewModel : ObservableObject
             if (ReferenceEquals(SelectedChat, chat) && dto.Id > _lastMessageId)
             {
                 _lastMessageId = dto.Id;
-                Messages.Add(ToMessage(dto));
+                Messages.Add(ToMessage(dto, chat.IsGroup));
                 OnPropertyChanged(nameof(HasMessages));
                 OnPropertyChanged(nameof(IsEmptyMessages));
             }
